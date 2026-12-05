@@ -1,5 +1,5 @@
 /**
- * SILVER HALIDE - 3D CINEMATIC INTRO ENGINE (Three.js)
+ * AKASH V G - 3D CINEMATIC INTRO ENGINE (Three.js)
  * Renders into existing #intro-3d-canvas:
  *  - WebGL2 -> WebGL1 -> Static Aperture SVG fallback detection
  *  - Procedural 3D clapboard slate with diagonal stripe hinge + GPU disposal on completion
@@ -323,7 +323,7 @@ export function initIntro3D(options = {}) {
 
     ctx.fillStyle = '#eef1f5';
     ctx.font = '600 28px monospace';
-    ctx.fillText('SILVER HALIDE', 28, 56);
+    ctx.fillText('AKASH V G // 35MM', 28, 56);
 
     ctx.fillStyle = '#9aa1ad';
     ctx.font = '500 18px monospace';
@@ -412,7 +412,8 @@ export function initIntro3D(options = {}) {
   buildSlate();
 
   // =========================================================================
-  // 5. FULLSCREEN SHADERMATERIAL PASS (STEPPED FILM GRAIN & RADIAL VIGNETTE)
+  // 5. FULLSCREEN SHADERMATERIAL PASS (OPTICAL GROUND-GLASS GRID & VIGNETTE)
+  // Smooth anti-aliased rangefinder focal rings, safe-area grid & studio vignette
   // =========================================================================
   const grainScene = new THREE.Scene();
   const grainCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -441,28 +442,32 @@ export function initIntro3D(options = {}) {
       uniform vec2 uResolution;
       varying vec2 vUv;
 
-      float hash12(vec2 p) {
-        vec3 p3  = fract(vec3(p.xyx) * 0.1031);
-        p3 += dot(p3, p3.yzx + 33.33);
-        return fract((p3.x + p3.y) * p3.z);
-      }
-
       void main() {
         vec2 centered = vUv - 0.5;
         float aspect = uResolution.x / max(uResolution.y, 1.0);
-        vec2 scaled = vec2(centered.x * aspect * 0.65, centered.y);
-        float dist = length(scaled);
+        vec2 p = vec2(centered.x * aspect, centered.y);
+        float dist = length(p);
 
-        // Smooth radial monochrome edge vignette
-        float vignetteAlpha = smoothstep(0.26, 0.94, dist) * 0.78;
+        // Smooth satin obsidian studio vignette (no static noise or flicker)
+        float vignetteAlpha = smoothstep(0.28, 0.98, dist) * 0.80;
 
-        // Stepped 24fps film grain (disabled automatically if low FPS throttle triggers)
-        float grainFrame = floor(uTime * 24.0);
-        float noise = (hash12(gl_FragCoord.xy + grainFrame * 19.37) - 0.5) * 0.12 * uGrainEnabled;
-        vec3 grainColor = vec3(step(0.0, noise) * 0.92);
-        float totalAlpha = clamp(vignetteAlpha + abs(noise) * 0.58, 0.0, 0.88);
+        // Precision optical viewfinder ground-glass rings & rule-of-thirds ticks
+        float px = 1.5 / max(uResolution.y, 1.0);
+        float ringOuter = 1.0 - smoothstep(0.0, px * 1.4, abs(dist - 0.42));
+        float ringInner = 1.0 - smoothstep(0.0, px * 1.4, abs(dist - 0.25));
 
-        gl_FragColor = vec4(grainColor, totalAlpha);
+        float thirdV = 1.0 - smoothstep(0.0, px, abs(abs(centered.x) - 0.1667));
+        float thirdH = 1.0 - smoothstep(0.0, px, abs(abs(centered.y) - 0.1667));
+        float gridMask = smoothstep(0.45, 0.12, dist);
+
+        // Gentle, eye-friendly slow satin light drift
+        float silkWave = (sin((p.x + p.y) * 2.2 + uTime * 0.28) * 0.5 + 0.5) * 0.025 * uGrainEnabled;
+
+        float reticleGlow = (ringOuter * 0.055 + ringInner * 0.04 + (thirdV + thirdH) * 0.018 * gridMask) * uGrainEnabled;
+        vec3 col = mix(vec3(0.02, 0.025, 0.03), vec3(0.80, 0.85, 0.92), clamp((reticleGlow + silkWave) * 5.0, 0.0, 1.0));
+        float totalAlpha = clamp(vignetteAlpha + reticleGlow + silkWave, 0.0, 0.86);
+
+        gl_FragColor = vec4(col, totalAlpha);
       }
     `
   });

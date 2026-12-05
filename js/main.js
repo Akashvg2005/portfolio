@@ -1,5 +1,5 @@
 /**
- * SILVER HALIDE - MAIN JAVASCRIPT ENTRY MODULE
+ * AKASH V G - MAIN JAVASCRIPT ENTRY MODULE
  * 
  * High-End Monochromatic Camera Portfolio:
  * - Module orchestration (Loader, Viewfinder Cursor, Film Strip Sliders, Three.js, Scroll Engine)

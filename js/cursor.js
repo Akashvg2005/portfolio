@@ -1,12 +1,12 @@
 /**
- * SILVER HALIDE - VIEWFINDER CURSOR
+ * AKASH V G - VIEWFINDER CURSOR
  * 
  * Camera viewfinder cursor system:
  * - 6px precision dot tracking physical mouse with 0 latency
  * - 36px optical ring trailing smoothly with fluid mechanical damping (lerp 0.22)
  * - Autofocus state: smoothly scales up with 4 corner brackets on interactive elements
  * - Clean tactile shutter-click compression
- * - Instant high-contrast visibility across dark (Silver Halide) and light (Satin Chrome) modes
+ * - Instant high-contrast visibility across dark (Noir) and light (Satin Chrome) modes
  * - 100% non-blocking: pointer-events: none on all cursor elements
  */
 

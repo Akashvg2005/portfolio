@@ -1,5 +1,5 @@
 /**
- * SILVER HALIDE - FILM STRIP + FOCUS RING SLIDER
+ * AKASH V G - FILM STRIP + FOCUS RING SLIDER
  * 
  * Mechanical 35mm film strip slider:
  * - Sprocket holes along top and bottom edges

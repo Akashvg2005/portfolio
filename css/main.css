@@ -1,6 +1,6 @@
 /**
- * SILVER HALIDE - HIGH-END MONOCHROMATIC CAMERA PORTFOLIO
- * Concept: Black-and-white film photography meets machined aluminium camera hardware.
+ * AKASH V G - HIGH-END MONOCHROMATIC CAMERA PORTFOLIO
+ * Concept: Black-and-white 35mm cinematography meets machined aluminium camera hardware.
  * Color: Greys and Silver ONLY. No accent colors anywhere.
  */
 
@@ -8,7 +8,7 @@
    1. DESIGN TOKENS (CSS VARIABLES)
    ========================================================================== */
 :root {
-  /* Strictly Monochromatic Silver Halide Palette */
+  /* Strictly Monochromatic Camera Hardware Palette */
   --bg-graphite: #141517;        /* Core canvas background */
   --bg-charcoal: #1E2023;        /* Elevated panels, film frames, cards */
   --bg-dark-plate: #101113;      /* Deep recessed wells, camera body plates */

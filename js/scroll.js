@@ -1,5 +1,5 @@
 /**
- * SILVER HALIDE - MOTION & SCROLL SYSTEM
+ * AKASH V G - MOTION & SCROLL SYSTEM
  * 
  * Cinematic Camera Motion:
  * - Lenis smooth inertia scrolling synced to GSAP ScrollTrigger
@@ -293,30 +293,6 @@ function initScrollAnimations() {
       }
     );
   }
-
-  // E. Section Cuts: 220ms optical white flash edit point when a section enters the cover sheet
-  const flashEl = document.getElementById('theme-transition-flash');
-  const coverSections = document.querySelectorAll('#sections-cover-sheet > section[data-section-id]');
-  let lastCutFlashTime = 0;
-
-  function triggerSectionCutFlash() {
-    if (!document.body.classList.contains('site-entered') || !flashEl) return;
-    const now = performance.now();
-    if (now - lastCutFlashTime < 260) return;
-    lastCutFlashTime = now;
-    flashEl.classList.add('is-flashing');
-    setTimeout(() => {
-      flashEl.classList.remove('is-flashing');
-    }, 220);
-  }
-
-  coverSections.forEach((sec) => {
-    ScrollTrigger.create({
-      trigger: sec,
-      start: 'top 68%',
-      onEnter: triggerSectionCutFlash
-    });
-  });
 }
 
 /**

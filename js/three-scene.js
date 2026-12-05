@@ -1,5 +1,5 @@
 /**
- * SILVER HALIDE - 3D CHROME CAMERA LENS & APERTURE RING
+ * AKASH V G - 3D CHROME CAMERA LENS & APERTURE RING
  * 
  * Monochromatic Three.js camera optic:
  * - Low-poly machined aluminium & chrome camera barrel

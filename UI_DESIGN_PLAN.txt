@@ -1,10 +1,10 @@
 ================================================================================
-SILVER HALIDE — PORTFOLIO UI DESIGN PLAN
+35MM OPTICS — PORTFOLIO UI DESIGN PLAN
 Author / Subject: Akash V G (AI Engineer & Cinematographer)
 Target Workspace: index.html, css/main.css, js/*.js
 ================================================================================
 
-1. CORE DESIGN CONCEPT ("SILVER HALIDE")
+1. CORE DESIGN CONCEPT ("35MM MONOCHROME OPTICS")
 --------------------------------------------------------------------------------
 A monochromatic 35mm cinema aesthetic fused with machined aluminum and anodized
 camera hardware. Every surface, transition, and interactive control evokes an
@@ -106,7 +106,7 @@ camera monitor and SLR rotary mode dial:
 
   1. Floating Corner Hardware Plates (.camera-corner-hud):
      - Top-Left Brand Plate (.brand-camera-plate):
-       Rotating aperture icon + "Akash V G" + "50mm f/1.4 // Silver Halide"
+       Rotating aperture icon + "Akash V G" + "50mm f/1.4 // AI & Optics"
        (clicking returns smoothly to Hero at scroll top 0).
      - Top-Right Camera Control Strip (.top-bar-telemetry):
        Live dynamic exposure telemetry readout (ISO / Shutter / f-stop per
@@ -155,7 +155,7 @@ Stationary Hero + Rising Curtain Cover Transition:
   04 // MACHINED LENS KIT (#skills)
      - "Technical Optics": Tactile metallic optical specification tiles.
   05 // MACHINED GAME CENTRE (#arcade)
-     - "Silver Halide Arcade": Interactive retro camera-hardware mini-games
+     - "Camera Hardware Arcade": Interactive retro camera-hardware mini-games
        (The Decisive Shutter, Halide Runner, Focus Puller, Rangefinder Snipe).
   06 // CAMPUS RESPONSIBILITIES (#leadership)
      - "Leadership & Roles": Vertical timeline with scroll-drawn silver track.

@@ -1,5 +1,5 @@
 /**
- * SILVER HALIDE - 2.39:1 CINEMATIC FILM INTRO & SHARED CLOCK ORCHESTRATOR
+ * AKASH V G - 2.39:1 CINEMATIC FILM INTRO & SHARED CLOCK ORCHESTRATOR
  *
  * Libraries:
  *  - Three.js (via initIntro3D on #intro-3d-canvas)
