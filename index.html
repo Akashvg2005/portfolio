@@ -1527,6 +1527,60 @@
   </footer>
 
   <!-- ========================================================================
+       OPTICAL FIELD ASSISTANT (AI PORTFOLIO CHATBOT)
+       ======================================================================== -->
+  <button type="button" id="ai-chat-launcher" class="ai-chat-launcher btn-magnetic"
+    aria-label="Open Optical AI Portfolio Assistant" aria-expanded="false" aria-controls="portfolio-ai-drawer">
+    <span class="ai-launcher-dot" aria-hidden="true"></span>
+    <svg class="ai-launcher-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="9"></circle>
+      <circle cx="12" cy="12" r="3"></circle>
+      <line x1="12" y1="3" x2="12" y2="7"></line>
+      <line x1="12" y1="17" x2="12" y2="21"></line>
+      <line x1="3" y1="12" x2="7" y2="12"></line>
+      <line x1="17" y1="12" x2="21" y2="12"></line>
+    </svg>
+    <span>ASK AI</span>
+  </button>
+
+  <aside id="portfolio-ai-drawer" class="portfolio-ai-drawer" role="dialog" aria-label="Portfolio AI Assistant"
+    aria-hidden="true">
+    <div class="ai-drawer-header">
+      <div class="ai-drawer-title-wrap">
+        <span class="ai-drawer-eyebrow">OPTICAL FIELD ASSISTANT // AI</span>
+        <span class="ai-drawer-subline">ASK ABOUT AKASH&rsquo;S PORTFOLIO</span>
+      </div>
+      <div class="ai-drawer-header-actions">
+        <button type="button" id="ai-chat-reset" class="ai-icon-btn" title="Clear Chat" aria-label="Reset Chat">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+        </button>
+        <button type="button" id="ai-chat-close" class="ai-icon-btn" title="Close Assistant" aria-label="Close AI Chat">&times;</button>
+      </div>
+    </div>
+
+    <div id="ai-chat-messages" class="ai-chat-messages" data-lenis-prevent></div>
+
+    <div id="ai-quick-chips" class="ai-quick-chips" aria-label="Suggested Questions" data-lenis-prevent>
+      <button type="button" class="ai-quick-chip" data-prompt="Who is Akash V G?">About Akash</button>
+      <button type="button" class="ai-quick-chip" data-prompt="Tell me about his top projects">Projects</button>
+      <button type="button" class="ai-quick-chip" data-prompt="What is his AI & tech stack?">Tech Stack</button>
+      <button type="button" class="ai-quick-chip" data-prompt="Tell me about his cinematography & leadership roles">Cinematography</button>
+      <button type="button" class="ai-quick-chip" data-prompt="List his certifications">Certifications</button>
+      <button type="button" class="ai-quick-chip" data-prompt="How can I contact or hire Akash?">Contact</button>
+    </div>
+
+    <form id="ai-chat-form" class="ai-chat-form" autocomplete="off">
+      <span class="ai-prompt-caret" aria-hidden="true">&gt;</span>
+      <input type="text" id="ai-chat-input" class="ai-chat-input"
+        placeholder="Ask about projects, skills, CV..." aria-label="Ask a question about Akash's portfolio" />
+      <button type="submit" class="ai-send-btn trigger-shutter-sound" aria-label="Send Message">SEND</button>
+    </form>
+  </aside>
+
+  <!-- ========================================================================
        MODAL: RESUME (CV) INSPECTOR
        ======================================================================== -->
   <div id="resume-modal" class="silver-modal" role="dialog" aria-modal="true" aria-label="Curriculum Vitae Preview">

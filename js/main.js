@@ -17,6 +17,7 @@ import { initCursor } from './cursor.js';
 import { initSliders } from './slider.js';
 import { initScrollSystem } from './scroll.js';
 import { initThreeScene } from './three-scene.js';
+import { initPortfolioChatbot } from './chatbot.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   // 1. Procedural Film Grain Overlay
@@ -38,6 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initViewfinderSlideshow();
   initGameCentre();
   initModals();
+  initPortfolioChatbot();
   initNavApertures();
   initMechanicalAudio();
 });

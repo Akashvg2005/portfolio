@@ -4388,3 +4388,371 @@ body.theme-chrome ::-webkit-scrollbar-thumb:hover {
   background: #707782;
 }
 
+/* ==========================================================================
+   22. OPTICAL FIELD ASSISTANT (PORTFOLIO AI CHATBOT)
+   ========================================================================== */
+.ai-chat-launcher {
+  position: fixed;
+  right: 28px;
+  bottom: 20px;
+  z-index: 1005;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: rgba(15, 16, 18, 0.94);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-steel);
+  border-radius: 999px;
+  color: var(--text-light-silver);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, background-color 0.35s ease, color 0.25s ease;
+}
+
+body.exposed .ai-chat-launcher {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.ai-chat-launcher:hover,
+.ai-chat-launcher.is-active {
+  border-color: var(--text-light-silver);
+  color: var(--highlight-specular);
+}
+
+.ai-launcher-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-light-silver);
+  box-shadow: 0 0 8px rgba(246, 247, 248, 0.85);
+}
+
+.portfolio-ai-drawer {
+  position: fixed;
+  right: 28px;
+  bottom: 72px;
+  z-index: 1005;
+  width: clamp(310px, 92vw, 410px);
+  height: min(540px, 72vh);
+  background: rgba(16, 17, 19, 0.96);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-steel);
+  border-radius: 8px;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(16px) scale(0.97);
+  transform-origin: bottom right;
+  transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.35s ease, border-color 0.35s ease;
+}
+
+.portfolio-ai-drawer.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.ai-drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: var(--bg-dark-plate);
+  border-bottom: 1px solid var(--border-steel);
+  flex-shrink: 0;
+}
+
+.ai-drawer-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ai-drawer-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--text-light-silver);
+}
+
+.ai-drawer-subline {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  color: var(--text-slate);
+}
+
+.ai-drawer-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ai-icon-btn {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--border-steel);
+  border-radius: 4px;
+  color: var(--text-silver);
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.ai-icon-btn:hover {
+  border-color: var(--text-light-silver);
+  color: var(--highlight-specular);
+}
+
+.ai-chat-messages {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overscroll-behavior: contain;
+}
+
+.ai-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-width: 92%;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border-steel);
+}
+
+.ai-msg-assistant {
+  align-self: flex-start;
+  background: var(--bg-charcoal);
+}
+
+.ai-msg-user {
+  align-self: flex-end;
+  background: var(--bg-dark-plate);
+  border-color: rgba(228, 230, 233, 0.28);
+}
+
+.ai-msg-tag {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+  color: var(--text-slate);
+  text-transform: uppercase;
+}
+
+.ai-msg-body {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-light-silver);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ai-msg-body p {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.ai-msg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.ai-action-chip {
+  padding: 4px 9px;
+  border-radius: 4px;
+  background: var(--bg-dark-plate);
+  border: 1px solid var(--border-steel);
+  color: var(--text-light-silver);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.ai-action-chip:hover {
+  border-color: var(--highlight-specular);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.ai-typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 14px;
+}
+
+.ai-typing-dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text-silver);
+  animation: aiTypingBlink 1s ease-in-out infinite;
+}
+
+.ai-typing-dots span:nth-child(2) { animation-delay: 0.18s; }
+.ai-typing-dots span:nth-child(3) { animation-delay: 0.36s; }
+
+@keyframes aiTypingBlink {
+  0%, 100% { opacity: 0.25; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-2px); }
+}
+
+.ai-quick-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border-subtle);
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+
+.ai-quick-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.ai-quick-chip {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg-dark-plate);
+  border: 1px solid var(--border-steel);
+  color: var(--text-silver);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.ai-quick-chip:hover {
+  border-color: var(--text-light-silver);
+  color: var(--highlight-specular);
+}
+
+.ai-chat-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--bg-dark-plate);
+  border-top: 1px solid var(--border-steel);
+  flex-shrink: 0;
+}
+
+.ai-prompt-caret {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--text-slate);
+}
+
+.ai-chat-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-light-silver);
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+}
+
+.ai-chat-input::placeholder {
+  color: var(--text-slate);
+}
+
+.ai-send-btn {
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: var(--metal-gradient-diag);
+  color: #101113;
+  border: none;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.ai-send-btn:hover {
+  opacity: 0.9;
+}
+
+@media (max-width: 1120px) {
+  .ai-chat-launcher {
+    right: 16px;
+    bottom: 76px;
+    padding: 8px 14px;
+  }
+
+  .portfolio-ai-drawer {
+    right: 12px;
+    bottom: 120px;
+    width: calc(100vw - 24px);
+    max-width: 400px;
+    height: min(480px, 65vh);
+  }
+}
+
+/* Chrome Finish AI Chatbot Theme */
+body.theme-chrome .ai-chat-launcher {
+  background: rgba(226, 230, 235, 0.94);
+  border-color: #9FA7B2;
+  color: #090A0C;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.14), inset 0 1px 0 #FFFFFF;
+}
+
+body.theme-chrome .ai-launcher-dot {
+  background: #090A0C;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.35);
+}
+
+body.theme-chrome .portfolio-ai-drawer {
+  background: rgba(228, 232, 237, 0.97);
+  border-color: #9FA7B2;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+}
+
+body.theme-chrome .ai-msg-user {
+  border-color: #8E96A2;
+}
+
+body.theme-chrome .ai-send-btn {
+  background: linear-gradient(135deg, #181A1D 0%, #000000 100%);
+  color: #FFFFFF;
+}
+
