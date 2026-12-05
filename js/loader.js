@@ -100,6 +100,9 @@ export function initLoader(onComplete) {
   const nameWrap = document.getElementById('intro-name-wrap');
   const titleName = document.getElementById('intro-title-name');
   const chars = introEl.querySelectorAll('.intro-char');
+  const hairlines = introEl.querySelectorAll('.intro-hairline');
+  const creditTop = document.getElementById('intro-credit-top');
+  const creditBottom = document.getElementById('intro-credit-bottom');
   const roleLine = introEl.querySelector('.intro-role-line');
   const reticle = introEl.querySelector('.intro-focus-reticle');
   const bloom = introEl.querySelector('.intro-lens-bloom');
@@ -204,7 +207,19 @@ export function initLoader(onComplete) {
       c.style.filter = 'none';
       c.style.transform = 'none';
     });
-    if (roleLine) roleLine.style.opacity = '1';
+    hairlines.forEach((h) => {
+      h.style.opacity = '1';
+      h.style.transform = 'scaleX(1)';
+    });
+    [creditTop, creditBottom].forEach((el) => {
+      if (!el) return;
+      el.style.opacity = '1';
+      el.style.transform = 'none';
+    });
+    if (roleLine) {
+      roleLine.style.opacity = '0.85';
+      roleLine.style.transform = 'none';
+    }
     if (reticle) reticle.style.opacity = '0.85';
     if (enterCueEl) enterCueEl.style.opacity = '0.85';
     intro3D?.setFinalStaticFrame();
@@ -274,8 +289,10 @@ export function initLoader(onComplete) {
     // Reset DOM properties before timeline starts
     gsap.set(introEl, { opacity: 1, display: 'flex', pointerEvents: 'auto' });
     gsap.set([topMatte, bottomMatte], { yPercent: (i) => (i === 0 ? -100 : 100) });
-    gsap.set(chars, { opacity: 0, scale: 0.88, filter: 'blur(16px)' });
-    gsap.set([roleLine, enterCueEl, reticle], { opacity: 0 });
+    gsap.set(chars, { opacity: 0, scale: 0.9, filter: 'blur(36px)' });
+    gsap.set(hairlines, { scaleX: 0, opacity: 0 });
+    gsap.set([creditTop, roleLine, creditBottom], { opacity: 0, y: 6 });
+    gsap.set([enterCueEl, reticle], { opacity: 0 });
     gsap.set(nameWrap, { scale: 1, filter: 'none', opacity: 1 });
     if (leaderOverlay) {
       leaderOverlay.style.display = 'flex';
@@ -422,7 +439,27 @@ export function initLoader(onComplete) {
       ease: matteEase
     }, 2.0);
 
-    // 2.5s - 4.5s: Rack Focus onto Foreground Name (Staggered Glyphs from blur(16px) to sharp)
+    // 2.45s: Mono pre-title credit ("A FILM BY")
+    if (creditTop) {
+      introTimeline.to(creditTop, {
+        opacity: 1,
+        y: 0,
+        duration: 0.75,
+        ease: 'power2.out'
+      }, 2.45);
+    }
+
+    // 2.5s - 3.4s: Title card hairlines draw in with matte easing
+    if (hairlines.length > 0) {
+      introTimeline.to(hairlines, {
+        scaleX: 1,
+        opacity: 1,
+        duration: 0.9,
+        ease: matteEase
+      }, 2.5);
+    }
+
+    // 2.5s - 4.14s: Rack Focus onto Foreground Name (blur(36px) -> 0, 40ms stagger across both lines)
     introTimeline.call(() => {
       intro3D?.setSoftRack(true);
     }, null, 2.5);
@@ -435,17 +472,28 @@ export function initLoader(onComplete) {
       scale: 1,
       filter: 'blur(0px)',
       duration: 1.4,
-      stagger: 0.06,
+      stagger: 0.04,
       ease: 'power3.out'
     }, 2.5);
 
+    // 4.54s (0.4s after name settles): Italic role line fades gently in
     if (roleLine) {
       introTimeline.to(roleLine, {
+        opacity: 0.85,
+        y: 0,
+        duration: 0.85,
+        ease: 'power2.out'
+      }, 4.54);
+    }
+
+    // 4.85s: Mono credit block below role line
+    if (creditBottom) {
+      introTimeline.to(creditBottom, {
         opacity: 1,
         y: 0,
         duration: 0.8,
         ease: 'power2.out'
-      }, 3.7);
+      }, 4.85);
     }
 
     // 3.0s - 5.0s: Hitchcock Dolly Zoom (counter-animates Z position & FOV)

@@ -22,11 +22,11 @@
   <link rel="icon" type="image/svg+xml"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23141517' stroke='%23B8BCC2' stroke-width='6'/><circle cx='50' cy='50' r='18' fill='%23E4E6E9'/></svg>" />
 
-  <!-- Google Fonts: Instrument Serif, Inter Tight, IBM Plex Mono -->
+  <!-- Google Fonts: Bodoni Moda (Display), Cormorant Garamond (Italic Role), Instrument Serif, Inter Tight, IBM Plex Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Cormorant+Garamond:ital,wght@1,400;1,500&family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&family=Inter+Tight:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap"
     rel="stylesheet" />
 
   <!-- Main Stylesheet -->
@@ -103,8 +103,11 @@
     <div class="intro-letterbox intro-letterbox-top"></div>
     <div class="intro-letterbox intro-letterbox-bottom"></div>
 
-    <!-- Center Title Frame -->
+    <!-- Center Title Frame (2.39:1 Classic Film Title Card Typography) -->
     <div class="intro-title-frame" id="intro-title-frame">
+      <p class="intro-credit-line intro-credit-top" id="intro-credit-top">A FILM BY</p>
+      <div class="intro-hairline intro-hairline-top" aria-hidden="true"></div>
+
       <div class="intro-name-wrap" id="intro-name-wrap">
         <div class="intro-lens-bloom" aria-hidden="true"></div>
         <div class="intro-transparent-glow" aria-hidden="true"></div>
@@ -119,18 +122,24 @@
         </div>
 
         <h1 class="intro-title-name" id="intro-title-name" aria-label="Akash V G">
-          <span class="intro-char" style="--char-idx: 0">A</span>
-          <span class="intro-char" style="--char-idx: 1">k</span>
-          <span class="intro-char" style="--char-idx: 2">a</span>
-          <span class="intro-char" style="--char-idx: 3">s</span>
-          <span class="intro-char" style="--char-idx: 4">h</span>
-          <span class="intro-char-space">&nbsp;</span>
-          <span class="intro-char" style="--char-idx: 5">V</span>
-          <span class="intro-char-space">&nbsp;</span>
-          <span class="intro-char" style="--char-idx: 6">G</span>
+          <span class="intro-name-line intro-name-line-primary">
+            <span class="intro-char" style="--char-idx: 0">A</span>
+            <span class="intro-char" style="--char-idx: 1">k</span>
+            <span class="intro-char" style="--char-idx: 2">a</span>
+            <span class="intro-char" style="--char-idx: 3">s</span>
+            <span class="intro-char" style="--char-idx: 4">h</span>
+          </span>
+          <span class="intro-name-line intro-name-line-secondary">
+            <span class="intro-char" style="--char-idx: 5">V</span>
+            <span class="intro-char-space">&nbsp;</span>
+            <span class="intro-char" style="--char-idx: 6">G</span>
+          </span>
         </h1>
       </div>
-      <p class="intro-role-line">Aspiring Engineer &bull; Cinematographer &bull; Developer</p>
+
+      <div class="intro-hairline intro-hairline-bottom" aria-hidden="true"></div>
+      <p class="intro-role-line" id="intro-role-line">AI Engineer &amp; Cinematographer</p>
+      <p class="intro-credit-line intro-credit-bottom" id="intro-credit-bottom">CINEMATOGRAPHY &middot; AI &middot; EDITING &middot; PR</p>
     </div>
 
     <!-- Waiting State Prompt (5.0s onward: Lock and cue) -->

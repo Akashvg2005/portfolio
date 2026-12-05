@@ -265,7 +265,7 @@ body:not(.site-entered) #viewfinder-cursor {
   gap: 8px;
   font-family: var(--font-mono);
   font-size: 0.64rem;
-  letter-spacing: 0.15em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
 }
 
@@ -297,7 +297,7 @@ body:not(.site-entered) #viewfinder-cursor {
   color: var(--intro-graphite);
 }
 
-/* Center Title Frame */
+/* Center Title Frame (2.39:1 Title Card Proportions) */
 .intro-title-frame {
   position: relative;
   z-index: 5;
@@ -305,10 +305,43 @@ body:not(.site-entered) #viewfinder-cursor {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: clamp(10px, 1.4vh, 18px);
   text-align: center;
-  padding: 0 24px;
-  max-width: 950px;
+  padding: 0 32px;
+  max-width: 1120px;
+}
+
+/* Title Card Hairline Rules (ScaleX 0 -> 1 in sync with focus pull) */
+.intro-hairline {
+  width: clamp(200px, 34vw, 480px);
+  height: 1px;
+  background-color: var(--border-steel);
+  transform-origin: center center;
+  transform: scaleX(0);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* Mono Film Credits Above & Below Title Card */
+.intro-credit-line {
+  font-family: var(--font-mono);
+  font-size: clamp(11px, 0.72vw, 12px);
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.3em;
+  color: var(--text-slate);
+  text-transform: uppercase;
+  margin: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.intro-credit-top {
+  margin-bottom: 2px;
+}
+
+.intro-credit-bottom {
+  margin-top: 2px;
 }
 
 /* Name Container with 3D Depth Layering */
@@ -440,44 +473,64 @@ body:not(.site-entered) #viewfinder-cursor {
   opacity: 0.85;
 }
 
-/* "Akash V G" in 3D Machined Metallic Texture with Light Halo */
+/* "Akash / V G" Classic Didone Title Card Typography (Bodoni Moda Display) */
 .intro-title-name {
-  font-family: var(--font-display);
-  font-size: clamp(4.2rem, 9vw, 8.2rem);
-  font-weight: 400;
-  line-height: 0.94;
-  letter-spacing: -0.015em;
+  font-family: 'Bodoni Moda', 'Didot', 'Bodoni 72', Georgia, serif;
+  font-weight: 500;
+  font-optical-sizing: auto;
+  font-variation-settings: "opsz" 96;
+  letter-spacing: 0.04em;
+  line-height: 0.96;
   margin: 0;
+  padding: clamp(6px, 0.8vh, 12px) 0;
   text-align: center;
-  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   position: relative;
   z-index: 2;
   transform: translateZ(24px);
 
-  /* Crisp 2-pass relief shadow (fast GPU compositing without 50px stacked blurs) */
+  /* Crisp relief shadow with faint cyan-tinted studio glow */
   filter:
     drop-shadow(2px 3px 3px rgba(5, 7, 10, 0.92))
-    drop-shadow(0 0 18px rgba(210, 235, 255, 0.38));
+    drop-shadow(0 0 18px rgba(210, 235, 255, 0.32));
 
   will-change: transform, opacity;
 }
 
-/* Individual Glyphs in 3D Machined Metallic Satin Chrome (Rack Focus driven by GSAP) */
+.intro-name-line {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.intro-name-line-primary {
+  font-size: clamp(4.6rem, min(13vw, 23vh), 16.5rem);
+  line-height: 0.92;
+  letter-spacing: 0.04em;
+}
+
+.intro-name-line-secondary {
+  font-size: clamp(2.1rem, min(5.2vw, 9.2vh), 6.2rem);
+  line-height: 1.08;
+  letter-spacing: 0.22em;
+  margin-top: 0.06em;
+}
+
+/* Individual Glyphs in Machined Silver Gradient Clip (Rack Focus blur 36px -> 0 via GSAP) */
 .intro-char {
   display: inline-block;
   position: relative;
-  color: #FFFFFF;
+  color: var(--text-light-silver);
   background: linear-gradient(
     135deg,
-    #FFFFFF 0%,
-    #E8EEF6 14%,
-    #B8C4D2 28%,
-    #505A69 46%,
-    #FFFFFF 52%,
-    #98A5B6 66%,
-    #3B4350 82%,
-    #CBD5E2 94%,
-    #FFFFFF 100%
+    var(--text-light-silver) 0%,
+    var(--text-silver) 32%,
+    var(--text-light-silver) 50%,
+    var(--text-silver) 68%,
+    var(--text-light-silver) 100%
   );
   background-size: 260% 100%;
   -webkit-background-clip: text;
@@ -498,14 +551,15 @@ body:not(.site-entered) #viewfinder-cursor {
   45%, 100% { background-position: -130% 0; }
 }
 
-/* Role Line Fades in Beneath Name */
+/* Role Line in Italic Accent (Cormorant Garamond Italic) */
 .intro-role-line {
-  font-family: var(--font-body);
-  font-size: clamp(0.72rem, 1.4vw, 0.88rem);
+  font-family: 'Cormorant Garamond', 'Garamond', serif;
+  font-style: italic;
   font-weight: 400;
-  letter-spacing: 0.24em;
-  color: var(--intro-graphite);
-  text-transform: uppercase;
+  font-size: clamp(1.12rem, min(1.85vw, 2.9vh), 2.15rem);
+  line-height: 1.28;
+  letter-spacing: 0.04em;
+  color: var(--text-silver);
   margin: 0;
   opacity: 0;
   will-change: transform, opacity;
@@ -678,11 +732,15 @@ body:not(.site-entered) #viewfinder-cursor {
               opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
-/* Layer 2c: Subtitle / Role Line drifts downward and softly defocuses */
+/* Layer 2c: Role Line, Credits, Hairlines, Cue & Skip fade gently out */
 .cinematic-intro.intro-dismissing .intro-role-line,
+.cinematic-intro.intro-dismissing .intro-credit-line,
+.cinematic-intro.intro-dismissing .intro-hairline,
 .cinematic-intro.intro-dismissing .intro-enter-cue,
 .cinematic-intro.intro-dismissing .intro-skip-btn,
 .cinematic-intro.intro-flowing .intro-role-line,
+.cinematic-intro.intro-flowing .intro-credit-line,
+.cinematic-intro.intro-flowing .intro-hairline,
 .cinematic-intro.intro-flowing .intro-enter-cue,
 .cinematic-intro.intro-flowing .intro-skip-btn {
   opacity: 0 !important;
@@ -728,7 +786,7 @@ body:not(.site-entered) #viewfinder-cursor {
   }
 
   .intro-char,
-  .intro-role-line,
+  .intro-credit-line,
   .intro-focus-reticle,
   .intro-enter-cue,
   .intro-skip-btn {
@@ -736,6 +794,19 @@ body:not(.site-entered) #viewfinder-cursor {
     opacity: 1 !important;
     filter: none !important;
     transform: none !important;
+  }
+
+  .intro-role-line {
+    animation: none !important;
+    opacity: 0.85 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+
+  .intro-hairline {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: scaleX(1) !important;
   }
 
   .intro-3d-canvas,
@@ -3880,11 +3951,17 @@ body.theme-chrome .nav-link-item.dial-stop-link.is-active .dial-stop-num {
 
 /* Typography Gradient Mask in Chrome Finish */
 body.theme-chrome .text-brushed-metal,
-body.theme-chrome .intro-title-name {
+body.theme-chrome .intro-title-name,
+body.theme-chrome .intro-char {
+  color: #090A0C;
   background: linear-gradient(135deg, #090A0C 0%, #353942 50%, #090A0C 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+
+body.theme-chrome .intro-title-name {
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.12));
 }
 
 /* Machined Buttons in Chrome Finish */
