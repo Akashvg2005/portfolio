@@ -333,7 +333,7 @@ function initHeroParallax() {
  * 3D Card Tilt with Specular Glare & Photo Parallax Shift
  */
 function initCardTilt() {
-  const cards = document.querySelectorAll('.tilt-metal-card, .film-frame, .leadership-card, .spec-tile');
+  const cards = document.querySelectorAll('.tilt-metal-card, .leadership-card, .spec-tile');
   cards.forEach((card) => {
     const img = card.querySelector('.frame-media-box img, img');
 
@@ -369,6 +369,17 @@ function initCardTilt() {
         img.style.transform = 'scale(1.0) translate3d(0, 0, 0)';
       }
     });
+  });
+
+  // Specular glare tracking on .film-frame without conflicting with FilmStripSlider transforms
+  document.querySelectorAll('.film-frame').forEach((frame) => {
+    frame.addEventListener('mousemove', (e) => {
+      const rect = frame.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      frame.style.setProperty('--sheen-x', `${((x / rect.width) * 100).toFixed(1)}%`);
+      frame.style.setProperty('--sheen-y', `${((y / rect.height) * 100).toFixed(1)}%`);
+    }, { passive: true });
   });
 }
 
