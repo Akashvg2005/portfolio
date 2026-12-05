@@ -1860,11 +1860,11 @@ body.theme-chrome .hero-exposure-badge:hover .recalibrate-cue {
   transform: translateY(-100%);
 }
 
-/* 3D Chrome Camera Lens Canvas Box */
+/* 3D Cinema Camera Rig Canvas Box */
 .hero-lens-stage {
   position: relative;
   width: 100%;
-  height: clamp(310px, 46vh, 480px);
+  height: clamp(340px, 52vh, 520px);
   display: flex;
   justify-content: center;
   align-items: center;
