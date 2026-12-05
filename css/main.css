@@ -521,6 +521,7 @@ body:not(.site-entered) #viewfinder-cursor {
 .intro-char {
   display: inline-block;
   position: relative;
+  transform-origin: center center;
   color: var(--text-light-silver);
   background: linear-gradient(
     118deg,

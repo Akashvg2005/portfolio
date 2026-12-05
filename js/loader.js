@@ -101,6 +101,8 @@ export function initLoader(onComplete) {
   const titleName = document.getElementById('intro-title-name');
   const nameReflection = document.getElementById('intro-name-reflection');
   const chars = introEl.querySelectorAll('.intro-char');
+  const primaryChars = introEl.querySelectorAll('.intro-name-line-primary .intro-char');
+  const secondaryChars = introEl.querySelectorAll('.intro-name-line-secondary .intro-char');
   const hairlines = introEl.querySelectorAll('.intro-hairline');
   const creditTop = document.getElementById('intro-credit-top');
   const creditBottom = document.getElementById('intro-credit-bottom');
@@ -293,8 +295,37 @@ export function initLoader(onComplete) {
     // Reset DOM properties before timeline starts
     gsap.set(introEl, { opacity: 1, display: 'flex', pointerEvents: 'auto' });
     gsap.set([topMatte, bottomMatte], { yPercent: (i) => (i === 0 ? -100 : 100) });
-    gsap.set(chars, { opacity: 0, scale: 0.88, rotateY: -18, filter: 'blur(26px)' });
-    if (nameReflection) gsap.set(nameReflection, { opacity: 0 });
+
+    // Primary line ("Akash"): Symmetrical wide-tracked optical shutter + 3D turn from center
+    primaryChars.forEach((c, idx) => {
+      const offsetFromCenter = idx - 2; // -2, -1, 0, +1, +2
+      gsap.set(c, {
+        opacity: 0,
+        x: offsetFromCenter * 34,
+        y: idx % 2 === 0 ? -22 : 22,
+        scale: 1.3,
+        rotateX: 58,
+        rotateY: offsetFromCenter * -14,
+        filter: 'blur(18px) brightness(2.3)'
+      });
+    });
+
+    // Secondary line ("V G"): Symmetrical counter-slide from outer lens edges
+    secondaryChars.forEach((c, idx) => {
+      gsap.set(c, {
+        opacity: 0,
+        x: idx === 0 ? -28 : 28,
+        y: 18,
+        scale: 0.85,
+        rotateX: -48,
+        rotateY: 0,
+        filter: 'blur(14px) brightness(2.0)'
+      });
+    });
+
+    if (nameReflection) gsap.set(nameReflection, { opacity: 0, y: 10 });
+    if (bloom) gsap.set(bloom, { opacity: 0, scale: 0.55 });
+    if (transparentGlow) gsap.set(transparentGlow, { opacity: 0, scale: 0.45 });
     gsap.set(hairlines, { scaleX: 0, opacity: 0 });
     gsap.set([creditTop, roleLine, creditBottom], { opacity: 0, y: 6 });
     gsap.set([enterCueEl, reticle], { opacity: 0 });
@@ -444,6 +475,30 @@ export function initLoader(onComplete) {
       ease: matteEase
     }, 2.0);
 
+    // 2.35s - 3.2s: Projector optical exposure pulse behind name
+    if (transparentGlow) {
+      introTimeline.to(transparentGlow, {
+        opacity: 0.95,
+        scale: 1.25,
+        duration: 0.45,
+        ease: 'power2.out'
+      }, 2.35);
+      introTimeline.to(transparentGlow, {
+        opacity: 0.78,
+        scale: 1.0,
+        duration: 0.9,
+        ease: 'power2.inOut'
+      }, 2.85);
+    }
+    if (bloom) {
+      introTimeline.to(bloom, {
+        opacity: 0.72,
+        scale: 1.0,
+        duration: 1.1,
+        ease: 'power2.out'
+      }, 2.4);
+    }
+
     // 2.45s: Mono pre-title credit ("A FILM BY")
     if (creditTop) {
       introTimeline.to(creditTop, {
@@ -454,7 +509,7 @@ export function initLoader(onComplete) {
       }, 2.45);
     }
 
-    // 2.5s - 3.4s: Title card hairlines draw in with matte easing
+    // 2.5s - 3.4s: Title card hairlines draw outward with matte easing
     if (hairlines.length > 0) {
       introTimeline.to(hairlines, {
         scaleX: 1,
@@ -464,40 +519,56 @@ export function initLoader(onComplete) {
       }, 2.5);
     }
 
-    // 2.5s - 4.14s: Rack Focus onto Foreground Name (blur(36px) -> 0, 40ms stagger across both lines)
+    // 2.5s - 4.18s: Signature Center-Out Optical Turn & Tracking Contraction on "Akash" + Counter-Slide on "V G"
     introTimeline.call(() => {
       intro3D?.setSoftRack(true);
     }, null, 2.5);
     introTimeline.call(() => {
       intro3D?.setSoftRack(false);
-    }, null, 4.6);
+    }, null, 4.55);
 
-    introTimeline.to(chars, {
+    introTimeline.to(primaryChars, {
       opacity: 1,
+      x: 0,
+      y: 0,
       scale: 1,
+      rotateX: 0,
       rotateY: 0,
-      filter: 'blur(0px)',
-      duration: 1.4,
-      stagger: 0.045,
-      ease: 'power3.out'
+      filter: 'blur(0px) brightness(1)',
+      duration: 1.15,
+      stagger: { each: 0.085, from: 'center' },
+      ease: 'expo.out'
     }, 2.5);
+
+    introTimeline.to(secondaryChars, {
+      opacity: 1,
+      x: 0,
+      y: 0,
+      scale: 1,
+      rotateX: 0,
+      filter: 'blur(0px) brightness(1)',
+      duration: 0.88,
+      stagger: 0.08,
+      ease: 'power3.out'
+    }, 3.22);
 
     if (nameReflection) {
       introTimeline.to(nameReflection, {
         opacity: 0.45,
-        duration: 1.0,
+        y: 0,
+        duration: 0.95,
         ease: 'power2.out'
-      }, 3.6);
+      }, 3.65);
     }
 
-    // 4.54s (0.4s after name settles): Italic role line fades gently in
+    // 4.58s (0.4s after name settles): Italic role line fades gently in
     if (roleLine) {
       introTimeline.to(roleLine, {
         opacity: 0.85,
         y: 0,
         duration: 0.85,
         ease: 'power2.out'
-      }, 4.54);
+      }, 4.58);
     }
 
     // 4.85s: Mono credit block below role line
