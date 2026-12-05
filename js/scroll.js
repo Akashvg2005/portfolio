@@ -98,28 +98,56 @@ function initSideTelemetry() {
   const sideIndexEl = document.getElementById('side-telemetry-index');
   const sideLabelEl = document.getElementById('side-telemetry-label');
   const topTelemetry = document.querySelector('.telemetry-readout');
+  const dialWheelEl = document.getElementById('dial-wheel-ring');
+  const dialModeCodeEl = document.getElementById('dial-mode-code');
+  const dialStopLinks = Array.from(document.querySelectorAll('.dial-stop-link'));
   const sections = Array.from(document.querySelectorAll('section[data-section-id]'));
   const coverSheet = document.getElementById('sections-cover-sheet');
   if (sections.length === 0) return;
 
   const sectionMeta = {
-    hero: { index: '01', label: 'EXPOSURE', telemetry: 'ISO 100 · 1/250s · f/1.4' },
-    about: { index: '02', label: 'VIEWFINDER', telemetry: 'ISO 200 · 1/125s · f/2.0' },
-    work: { index: '03', label: 'PORTFOLIO', telemetry: 'ISO 400 · 1/500s · f/2.8' },
-    skills: { index: '04', label: 'OPTICS', telemetry: 'ISO 100 · 1/1000s · f/1.4' },
-    arcade: { index: '05', label: 'ARCADE', telemetry: 'ISO 800 · 1/60s · f/1.2' },
-    leadership: { index: '06', label: 'EXPERIENCE', telemetry: 'ISO 400 · 1/250s · f/2.0' },
-    certifications: { index: '07', label: 'ARCHIVE', telemetry: 'ISO 100 · 1/60s · f/4.0' },
-    contact: { index: '08', label: 'SHUTTER', telemetry: 'ISO 1600 · 1/30s · f/1.4' },
+    hero: { dialIndex: 0, index: '01', label: 'EXPOSURE', telemetry: 'ISO 100 · 1/250s · f/1.4' },
+    about: { dialIndex: 1, index: '02', label: 'VIEWFINDER', telemetry: 'ISO 200 · 1/125s · f/2.0' },
+    work: { dialIndex: 2, index: '03', label: 'PORTFOLIO', telemetry: 'ISO 400 · 1/500s · f/2.8' },
+    skills: { dialIndex: 3, index: '04', label: 'OPTICS', telemetry: 'ISO 100 · 1/1000s · f/1.4' },
+    arcade: { dialIndex: 4, index: '05', label: 'ARCADE', telemetry: 'ISO 800 · 1/60s · f/1.2' },
+    leadership: { dialIndex: 5, index: '06', label: 'EXPERIENCE', telemetry: 'ISO 400 · 1/250s · f/2.0' },
+    certifications: { dialIndex: 6, index: '07', label: 'ARCHIVE', telemetry: 'ISO 100 · 1/60s · f/4.0' },
+    contact: { dialIndex: 7, index: '08', label: 'SHUTTER', telemetry: 'ISO 1600 · 1/30s · f/1.4' },
   };
 
   let currentActiveId = 'hero';
+
+  function syncCameraModeDial(meta, id) {
+    if (dialWheelEl) {
+      const targetAngle = meta.dialIndex * 45;
+      dialWheelEl.dataset.activeAngle = String(targetAngle);
+      dialWheelEl.style.transform = `rotate(${targetAngle}deg)`;
+    }
+    if (dialModeCodeEl) {
+      dialModeCodeEl.textContent = `M${meta.index}`;
+    }
+    dialStopLinks.forEach((link) => {
+      const isMatch = link.getAttribute('data-target-id') === id;
+      link.classList.toggle('is-active', isMatch);
+      if (isMatch && window.innerWidth <= 768) {
+        const track = link.closest('.dial-scale-list');
+        if (track) {
+          const targetLeft = link.offsetLeft - (track.clientWidth / 2) + (link.offsetWidth / 2);
+          track.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+        }
+      }
+    });
+  }
 
   function applyTelemetry(id) {
     if (!id || id === currentActiveId) return;
     const meta = sectionMeta[id];
     if (!meta) return;
     currentActiveId = id;
+
+    // Sync bottom rotary camera mode dial
+    syncCameraModeDial(meta, id);
 
     // Trigger mechanical flip transition on side readout
     if (sideIndexEl && sideLabelEl) {

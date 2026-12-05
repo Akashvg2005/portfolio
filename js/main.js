@@ -1165,19 +1165,21 @@ function initRangefinderSnipeGame() {
 }
 
 /**
- * Nav Links Aperture Icon Hover Rotation
+ * Camera Mode Dial Stop Preview on Hover
  */
 function initNavApertures() {
-  const navLinks = document.querySelectorAll('.nav-link-item');
-  navLinks.forEach((link) => {
-    const icon = link.querySelector('.nav-aperture-icon');
-    if (!icon) return;
-    
+  const dialWheel = document.getElementById('dial-wheel-ring');
+  const dialLinks = document.querySelectorAll('.dial-stop-link');
+  if (!dialWheel || dialLinks.length === 0) return;
+
+  dialLinks.forEach((link) => {
+    const idx = parseInt(link.getAttribute('data-dial-index') || '0', 10);
     link.addEventListener('mouseenter', () => {
-      icon.style.transform = 'rotate(60deg)';
+      dialWheel.style.transform = `rotate(${idx * 45}deg)`;
     });
     link.addEventListener('mouseleave', () => {
-      icon.style.transform = 'rotate(0deg)';
+      const activeAngle = dialWheel.dataset.activeAngle || '0';
+      dialWheel.style.transform = `rotate(${activeAngle}deg)`;
     });
   });
 }

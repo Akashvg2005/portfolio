@@ -1000,39 +1000,42 @@ body:not(.site-entered) #viewfinder-cursor {
 }
 
 /* ==========================================================================
-   5. MACHINED CAMERA TOP BAR (NAVIGATION)
+   5. CAMERA HARDWARE HUD NAVIGATION (CORNER PLATES + ROTARY MODE DIAL DOCK)
    ========================================================================== */
-.camera-top-bar {
+.camera-corner-hud {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: var(--nav-height);
   z-index: 1000;
-  background: rgba(20, 21, 23, 0.88);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--border-steel);
+  padding: 18px 28px;
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  transform: translateY(-100%);
+  gap: 16px;
+  pointer-events: none;
+  transform: translateY(-24px);
   opacity: 0;
   transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.85s ease;
 }
 
-body.exposed .camera-top-bar {
+body.exposed .camera-corner-hud {
   transform: translateY(0);
   opacity: 1;
 }
 
-.top-bar-inner {
-  width: 100%;
-  max-width: var(--container-max);
-  margin: 0 auto;
-  padding: 0 32px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.camera-hud-plate {
+  pointer-events: auto;
+  background: rgba(16, 17, 19, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-steel);
+  border-radius: 6px;
+  padding: 8px 16px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.35s ease,
+              box-shadow 0.4s ease;
 }
 
 /* Left Brand Plate */
@@ -1076,69 +1079,11 @@ body.exposed .camera-top-bar {
   text-transform: uppercase;
 }
 
-/* Center Nav Links with rotating aperture icons */
-.nav-link-list {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  list-style: none;
-}
-
-.nav-link-item {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  color: #D2D6DC; /* Crisp high-visibility silver in dark mode */
-  text-decoration: none;
-  text-transform: uppercase;
-  transition: color 0.2s ease, opacity 0.2s ease;
-  position: relative;
-  padding: 6px 2px;
-}
-
-.nav-link-item::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 1px;
-  background: var(--text-light-silver);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.28s var(--ease-cinematic);
-}
-
-.nav-link-item:hover::after {
-  transform: scaleX(1);
-}
-
-.nav-aperture-icon {
-  width: 11px;
-  height: 11px;
-  opacity: 0.75;
-  stroke: currentColor;
-  transition: transform 0.4s var(--ease-mechanical), opacity 0.2s ease;
-}
-
-.nav-link-item:hover {
-  color: #FFFFFF;
-}
-
-.nav-link-item:hover .nav-aperture-icon {
-  opacity: 1;
-  transform: rotate(60deg);
-}
-
-/* Right Top Bar Actions */
+/* Right Corner Camera Controls */
 .top-bar-telemetry {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 14px;
 }
 
 .telemetry-readout {
@@ -1147,6 +1092,181 @@ body.exposed .camera-top-bar {
   letter-spacing: 0.1em;
   color: var(--text-slate);
   text-transform: uppercase;
+}
+
+/* Bottom-Center Camera Lens Rotary Mode Dial Dock */
+.camera-mode-dock {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(36px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 14px 7px 10px;
+  background: rgba(15, 16, 18, 0.9);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-steel);
+  border-radius: 10px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72),
+              inset 0 1px 0 rgba(255, 255, 255, 0.08),
+              inset 0 -1px 0 rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  pointer-events: none;
+  max-width: calc(100vw - 24px);
+  transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.75s ease,
+              background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.35s ease;
+}
+
+body.exposed .camera-mode-dock {
+  transform: translateX(-50%) translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+  transition-delay: 0.12s;
+}
+
+/* Rotary Knurled Hardware Mode Wheel */
+.dial-rotary-unit {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 4px 4px;
+  border-radius: 7px;
+  text-decoration: none;
+  color: var(--text-light-silver);
+  background: var(--bg-dark-plate);
+  border: 1px solid var(--border-steel);
+  flex-shrink: 0;
+  transition: border-color 0.25s ease, background-color 0.35s ease;
+}
+
+.dial-rotary-unit:hover {
+  border-color: var(--text-silver);
+}
+
+.dial-wheel-ring {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px dashed rgba(228, 230, 233, 0.55);
+  background: radial-gradient(circle at 35% 35%, #3a3e46 0%, #15171a 72%);
+  box-shadow: inset 0 0 0 2px #101113, 0 2px 6px rgba(0, 0, 0, 0.65);
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.dial-wheel-notch {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 3px;
+  height: 7px;
+  border-radius: 1.5px;
+  background: #F6F7F8;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+}
+
+.dial-mode-code {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--text-light-silver);
+  min-width: 26px;
+  text-align: center;
+}
+
+.dock-machined-divider {
+  width: 1px;
+  height: 28px;
+  background: linear-gradient(180deg, transparent, var(--border-steel), transparent);
+  flex-shrink: 0;
+}
+
+/* Calibrated Scale Stops Track */
+.nav-link-list.dial-scale-list {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-link-item.dial-stop-link {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 5px 10px 4px;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  text-decoration: none;
+  color: var(--text-slate);
+  transition: color 0.22s ease, background-color 0.25s ease, transform 0.22s var(--ease-mechanical);
+}
+
+.dial-tick-mark {
+  width: 1.5px;
+  height: 6px;
+  background: var(--border-steel);
+  border-radius: 1px;
+  margin-bottom: 2px;
+  transition: height 0.28s var(--ease-mechanical),
+              background-color 0.28s ease,
+              box-shadow 0.28s ease;
+}
+
+.dial-stop-num {
+  font-size: 0.56rem;
+  letter-spacing: 0.12em;
+  opacity: 0.65;
+  line-height: 1;
+}
+
+.dial-stop-label {
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.nav-link-item.dial-stop-link:hover {
+  color: var(--text-light-silver);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.nav-link-item.dial-stop-link:hover .dial-tick-mark {
+  height: 9px;
+  background: var(--text-silver);
+}
+
+.nav-link-item.dial-stop-link.is-active {
+  color: var(--highlight-specular);
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 0 0 1px rgba(246, 247, 248, 0.18);
+}
+
+.nav-link-item.dial-stop-link.is-active .dial-tick-mark {
+  height: 11px;
+  width: 2px;
+  background: #F6F7F8;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
+}
+
+.nav-link-item.dial-stop-link.is-active .dial-stop-num {
+  opacity: 1;
+  color: var(--text-light-silver);
 }
 
 /* Machined Shutter Button (CV CTA) */
@@ -1378,8 +1498,8 @@ body.exposed .fixed-side-telemetry {
   position: sticky;
   top: 0;
   z-index: 1;
-  padding-top: calc(var(--nav-height) + 28px);
-  padding-bottom: 44px;
+  padding-top: 84px;
+  padding-bottom: 92px;
   filter: blur(8px);
   transform: scale(0.98) translateY(14px) translateZ(0);
   transition: filter 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1723,7 +1843,7 @@ body.theme-chrome .hero-exposure-badge:hover .recalibrate-cue {
 .hero-lens-stage {
   position: relative;
   width: 100%;
-  height: clamp(340px, 50vh, 520px);
+  height: clamp(310px, 46vh, 480px);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -3337,7 +3457,7 @@ body.theme-chrome .film-frame::before {
   width: 100%;
   border-top: 1px solid var(--border-steel);
   background: #0f1012;
-  padding: 32px 0;
+  padding: 32px 0 98px;
 }
 
 .footer-inner {
@@ -3567,12 +3687,8 @@ body.theme-chrome .film-frame::before {
     grid-template-columns: 1fr;
   }
 
-  .nav-link-list {
-    gap: 14px;
-  }
-
-  .nav-link-item {
-    font-size: 0.76rem;
+  .nav-link-item.dial-stop-link {
+    padding: 5px 8px 4px;
   }
 
   .fixed-side-telemetry {
@@ -3581,39 +3697,52 @@ body.theme-chrome .film-frame::before {
 }
 
 @media (max-width: 768px) {
-  .camera-top-bar {
-    height: auto;
-    min-height: 56px;
-    padding: 8px 0;
-  }
-
-  .top-bar-inner {
-    padding: 0 16px;
-    flex-wrap: wrap;
+  .camera-corner-hud {
+    padding: 12px 14px;
     gap: 8px;
+    flex-wrap: wrap;
   }
 
-  .camera-nav {
-    order: 3;
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    padding: 4px 0 2px;
+  .camera-hud-plate {
+    padding: 6px 10px;
   }
 
-  .nav-link-list {
-    display: flex !important;
-    gap: 16px;
-    white-space: nowrap;
-  }
-
-  .nav-link-item {
-    font-size: 0.74rem;
+  .top-bar-telemetry {
+    gap: 8px;
   }
 
   .btn-theme-toggle,
   .btn-audio-toggle {
-    padding: 5px 10px;
+    padding: 5px 8px;
+    font-size: 0.64rem;
+  }
+
+  .camera-mode-dock {
+    bottom: 12px;
+    padding: 6px 10px 6px 8px;
+    gap: 8px;
+    max-width: calc(100vw - 16px);
+  }
+
+  .nav-link-list.dial-scale-list {
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+    gap: 2px;
+  }
+
+  .nav-link-list.dial-scale-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-link-item.dial-stop-link {
+    padding: 4px 8px;
+    flex-shrink: 0;
+  }
+
+  .dial-stop-label {
+    font-size: 0.65rem;
   }
 
   .section-camera-frame {
@@ -3632,6 +3761,12 @@ body.theme-chrome .film-frame::before {
     flex-direction: column;
     gap: 12px;
     text-align: center;
+  }
+}
+
+@media (max-width: 520px) {
+  .brand-subline {
+    display: none;
   }
 }
 
@@ -3773,11 +3908,40 @@ body.theme-chrome #viewfinder-cursor.cursor-shutter-pulse .cursor-ring {
   background: rgba(0, 0, 0, 0.25);
 }
 
-/* Top Navigation Bar in Chrome Finish */
-body.theme-chrome .camera-top-bar {
-  background: rgba(226, 230, 235, 0.96);
-  border-bottom: 1px solid #A4ACB5;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+/* Camera HUD Corner Plates & Bottom Rotary Mode Dial in Chrome Finish */
+body.theme-chrome .camera-hud-plate {
+  background: rgba(226, 230, 235, 0.9);
+  border-color: #A4ACB5;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+body.theme-chrome .camera-mode-dock {
+  background: rgba(226, 230, 235, 0.94);
+  border-color: #9FA7B2;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16),
+              inset 0 1px 0 rgba(255, 255, 255, 0.9),
+              inset 0 -1px 0 rgba(0, 0, 0, 0.08);
+}
+
+body.theme-chrome .dial-rotary-unit {
+  background: #D0D5DC;
+  border-color: #9FA7B2;
+  color: #090A0C;
+}
+
+body.theme-chrome .dial-wheel-ring {
+  border-color: rgba(15, 17, 20, 0.65);
+  background: radial-gradient(circle at 35% 35%, #FFFFFF 0%, #B4BBC4 78%);
+  box-shadow: inset 0 0 0 2px #D5DAE0, 0 2px 5px rgba(0, 0, 0, 0.18);
+}
+
+body.theme-chrome .dial-wheel-notch {
+  background: #090A0C;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.35);
+}
+
+body.theme-chrome .dial-mode-code {
+  color: #090A0C;
 }
 
 body.theme-chrome .brand-camera-plate {
@@ -3798,23 +3962,32 @@ body.theme-chrome .brand-aperture-icon {
   stroke: #090A0C;
 }
 
-body.theme-chrome .nav-link-item {
-  color: #0D0E11; /* Pitch black high-contrast text */
-  font-size: 0.82rem;
-  font-weight: 600;
+body.theme-chrome .nav-link-item.dial-stop-link {
+  color: #4A505A;
 }
 
-body.theme-chrome .nav-link-item::after {
-  background: #000000;
+body.theme-chrome .nav-link-item.dial-stop-link:hover {
+  color: #090A0C;
+  background: rgba(0, 0, 0, 0.05);
 }
 
-body.theme-chrome .nav-link-item:hover {
+body.theme-chrome .nav-link-item.dial-stop-link:hover .dial-tick-mark {
+  background: #1A1D22;
+}
+
+body.theme-chrome .nav-link-item.dial-stop-link.is-active {
   color: #000000;
+  background: rgba(0, 0, 0, 0.09);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
 }
 
-body.theme-chrome .nav-aperture-icon {
-  stroke: #0D0E11;
-  opacity: 0.95;
+body.theme-chrome .nav-link-item.dial-stop-link.is-active .dial-tick-mark {
+  background: #000000;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.45);
+}
+
+body.theme-chrome .nav-link-item.dial-stop-link.is-active .dial-stop-num {
+  color: #000000;
 }
 
 /* Typography Gradient Mask in Chrome Finish */

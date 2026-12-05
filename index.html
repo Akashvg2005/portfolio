@@ -145,119 +145,128 @@
   </div>
 
   <!-- ========================================================================
-       3. MACHINED CAMERA TOP BAR (Navigation)
+       3. CAMERA HARDWARE HUD NAVIGATION (Corner Plates + Bottom Rotary Mode Dial)
        ======================================================================== -->
-  <header class="camera-top-bar">
-    <div class="top-bar-inner">
-
-      <!-- Brand Camera Plate -->
-      <a href="#hero" class="brand-camera-plate" aria-label="Akash V G Home">
-        <svg class="brand-aperture-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-          <circle cx="12" cy="12" r="10"></circle>
-          <line x1="14.31" y1="8" x2="20.05" y2="17.94"></line>
-          <line x1="9.69" y1="8" x2="21.17" y2="8"></line>
-          <line x1="7.38" y1="12" x2="13.12" y2="2.06"></line>
-          <line x1="9.69" y1="16" x2="3.95" y2="6.06"></line>
-          <line x1="14.31" y1="16" x2="2.83" y2="16"></line>
-          <line x1="16.62" y1="12" x2="10.88" y2="21.94"></line>
-        </svg>
-        <div class="brand-text-wrap">
-          <span class="brand-name">Akash V G</span>
-          <span class="brand-subline">50mm f/1.4 // Silver Halide</span>
-        </div>
-      </a>
-
-      <!-- Center Nav Links with Rotating Aperture Icons -->
-      <nav aria-label="Primary Navigation">
-        <ul class="nav-link-list">
-          <li>
-            <a href="#about" class="nav-link-item">
-              <svg class="nav-aperture-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="9"></circle>
-                <path d="M12 3v6l5 3"></path>
-              </svg>
-              <span>About</span>
-            </a>
-          </li>
-          <li>
-            <a href="#work" class="nav-link-item">
-              <svg class="nav-aperture-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="9"></circle>
-                <path d="M12 3v6l5 3"></path>
-              </svg>
-              <span>Work</span>
-            </a>
-          </li>
-          <li>
-            <a href="#skills" class="nav-link-item">
-              <svg class="nav-aperture-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="9"></circle>
-                <path d="M12 3v6l5 3"></path>
-              </svg>
-              <span>Optics</span>
-            </a>
-          </li>
-          <li>
-            <a href="#leadership" class="nav-link-item">
-              <svg class="nav-aperture-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="9"></circle>
-                <path d="M12 3v6l5 3"></path>
-              </svg>
-              <span>Experience</span>
-            </a>
-          </li>
-          <li>
-            <a href="#certifications" class="nav-link-item">
-              <svg class="nav-aperture-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="9"></circle>
-                <path d="M12 3v6l5 3"></path>
-              </svg>
-              <span>Archive</span>
-            </a>
-          </li>
-          <li>
-            <a href="#contact" class="nav-link-item">
-              <svg class="nav-aperture-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="12" cy="12" r="9"></circle>
-                <path d="M12 3v6l5 3"></path>
-              </svg>
-              <span>Contact</span>
-            </a>
-          </li>
-        </ul>
-      </nav>
-
-      <!-- Right Top Bar Telemetry & CV Shutter -->
-      <div class="top-bar-telemetry">
-        <span class="telemetry-readout">ISO 100 · 1/250s · f/1.4</span>
-        <button type="button" id="btn-theme-toggle" class="btn-machined-silver btn-theme-toggle"
-          aria-label="Toggle Camera Finish: Silver Chrome / Matte Black">
-          <svg class="theme-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="2.2">
-            <circle cx="12" cy="12" r="5"></circle>
-            <path
-              d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42">
-            </path>
-          </svg>
-          <span id="theme-toggle-label">FINISH // NOIR</span>
-        </button>
-        <button type="button" id="btn-audio-toggle" class="btn-machined-silver btn-audio-toggle is-active"
-          aria-label="Toggle Camera Audio FX & 35mm Motor Roll">
-          <span class="audio-pulse-dot"></span>
-          <span id="audio-toggle-label">AUDIO // 35mm ON</span>
-        </button>
-        <button type="button" class="btn-machined-silver trigger-resume-modal trigger-shutter-sound"
-          aria-label="Open Resume CV Modal">
-          <span>CV // 35mm</span>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-          </svg>
-        </button>
+  <header class="camera-corner-hud" aria-label="Camera Controls & Navigation">
+    <!-- Top-Left Engraved Camera Body Plate -->
+    <a href="#hero" class="brand-camera-plate camera-hud-plate" aria-label="Akash V G Home">
+      <svg class="brand-aperture-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="14.31" y1="8" x2="20.05" y2="17.94"></line>
+        <line x1="9.69" y1="8" x2="21.17" y2="8"></line>
+        <line x1="7.38" y1="12" x2="13.12" y2="2.06"></line>
+        <line x1="9.69" y1="16" x2="3.95" y2="6.06"></line>
+        <line x1="14.31" y1="16" x2="2.83" y2="16"></line>
+        <line x1="16.62" y1="12" x2="10.88" y2="21.94"></line>
+      </svg>
+      <div class="brand-text-wrap">
+        <span class="brand-name">Akash V G</span>
+        <span class="brand-subline">50mm f/1.4 // Silver Halide</span>
       </div>
+    </a>
 
+    <!-- Top-Right Machined Camera Settings Strip -->
+    <div class="top-bar-telemetry camera-hud-plate">
+      <span class="telemetry-readout">ISO 100 · 1/250s · f/1.4</span>
+      <button type="button" id="btn-theme-toggle" class="btn-machined-silver btn-theme-toggle"
+        aria-label="Toggle Camera Finish: Silver Chrome / Matte Black">
+        <svg class="theme-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2.2">
+          <circle cx="12" cy="12" r="5"></circle>
+          <path
+            d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42">
+          </path>
+        </svg>
+        <span id="theme-toggle-label">FINISH // NOIR</span>
+      </button>
+      <button type="button" id="btn-audio-toggle" class="btn-machined-silver btn-audio-toggle is-active"
+        aria-label="Toggle Camera Audio FX & 35mm Motor Roll">
+        <span class="audio-pulse-dot"></span>
+        <span id="audio-toggle-label">AUDIO // 35mm ON</span>
+      </button>
+      <button type="button" class="btn-machined-silver trigger-resume-modal trigger-shutter-sound"
+        aria-label="Open Resume CV Modal">
+        <span>CV // 35mm</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+      </button>
     </div>
   </header>
+
+  <!-- Bottom-Center Camera Lens Rotary Mode Dial & Calibrated Frame Scale -->
+  <nav class="camera-mode-dock" id="camera-mode-dock" aria-label="Primary Navigation">
+    <!-- Rotary Knurled Hardware Dial (Rotates 45deg per section stop) -->
+    <a href="#hero" class="dial-rotary-unit" id="dial-rotary-unit" title="Return to Frame 01 (Exposure)">
+      <div class="dial-wheel-ring" id="dial-wheel-ring">
+        <span class="dial-wheel-notch"></span>
+      </div>
+      <span class="dial-mode-code" id="dial-mode-code">M01</span>
+    </a>
+
+    <span class="dock-machined-divider" aria-hidden="true"></span>
+
+    <!-- Calibrated Exposure / Focus Scale Track -->
+    <ul class="nav-link-list dial-scale-list">
+      <li>
+        <a href="#hero" class="nav-link-item dial-stop-link is-active" data-target-id="hero" data-dial-index="0">
+          <span class="dial-tick-mark" aria-hidden="true"></span>
+          <span class="dial-stop-num">01</span>
+          <span class="dial-stop-label">Hero</span>
+        </a>
+      </li>
+      <li>
+        <a href="#about" class="nav-link-item dial-stop-link" data-target-id="about" data-dial-index="1">
+          <span class="dial-tick-mark" aria-hidden="true"></span>
+          <span class="dial-stop-num">02</span>
+          <span class="dial-stop-label">About</span>
+        </a>
+      </li>
+      <li>
+        <a href="#work" class="nav-link-item dial-stop-link" data-target-id="work" data-dial-index="2">
+          <span class="dial-tick-mark" aria-hidden="true"></span>
+          <span class="dial-stop-num">03</span>
+          <span class="dial-stop-label">Work</span>
+        </a>
+      </li>
+      <li>
+        <a href="#skills" class="nav-link-item dial-stop-link" data-target-id="skills" data-dial-index="3">
+          <span class="dial-tick-mark" aria-hidden="true"></span>
+          <span class="dial-stop-num">04</span>
+          <span class="dial-stop-label">Optics</span>
+        </a>
+      </li>
+      <li>
+        <a href="#arcade" class="nav-link-item dial-stop-link" data-target-id="arcade" data-dial-index="4">
+          <span class="dial-tick-mark" aria-hidden="true"></span>
+          <span class="dial-stop-num">05</span>
+          <span class="dial-stop-label">Arcade</span>
+        </a>
+      </li>
+      <li>
+        <a href="#leadership" class="nav-link-item dial-stop-link" data-target-id="leadership" data-dial-index="5">
+          <span class="dial-tick-mark" aria-hidden="true"></span>
+          <span class="dial-stop-num">06</span>
+          <span class="dial-stop-label">Exp</span>
+        </a>
+      </li>
+      <li>
+        <a href="#certifications" class="nav-link-item dial-stop-link" data-target-id="certifications" data-dial-index="6">
+          <span class="dial-tick-mark" aria-hidden="true"></span>
+          <span class="dial-stop-num">07</span>
+          <span class="dial-stop-label">Archive</span>
+        </a>
+      </li>
+      <li>
+        <a href="#contact" class="nav-link-item dial-stop-link" data-target-id="contact" data-dial-index="7">
+          <span class="dial-tick-mark" aria-hidden="true"></span>
+          <span class="dial-stop-num">08</span>
+          <span class="dial-stop-label">Contact</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
 
   <!-- ========================================================================
        4. FIXED SIDE TELEMETRY HUD (Section Indicator)
