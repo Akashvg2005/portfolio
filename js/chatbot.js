@@ -240,12 +240,11 @@ export function initPortfolioChatbot() {
 
     const tag = document.createElement('span');
     tag.className = 'ai-msg-tag';
-    tag.textContent = sender === 'user' ? 'VISITOR // QUERY' : 'OPTICAL AI // BRIEF';
+    tag.textContent = sender === 'user' ? 'You' : 'Kairo';
     item.appendChild(tag);
 
     const body = document.createElement('div');
     body.className = 'ai-msg-body';
-    // Split paragraphs cleanly without raw HTML injection
     text.split('\n\n').forEach((para) => {
       const p = document.createElement('p');
       p.textContent = para;
@@ -278,7 +277,7 @@ export function initPortfolioChatbot() {
     const typing = document.createElement('div');
     typing.className = 'ai-msg ai-msg-assistant ai-typing-msg';
     typing.innerHTML =
-      '<span class="ai-msg-tag">OPTICAL AI // INDEXING</span>' +
+      '<span class="ai-msg-tag">Kairo</span>' +
       '<div class="ai-typing-dots"><span></span><span></span><span></span></div>';
     messagesEl.appendChild(typing);
     scrollToBottom();
@@ -288,10 +287,10 @@ export function initPortfolioChatbot() {
   function seedWelcome() {
     messagesEl.innerHTML = '';
     const welcomeText =
-      'Optical Field Assistant ready. Ask me anything about Akash V G — his AI & computer vision projects (like SignBridge or Smart Bus Tracking), Flutter/Cybersecurity stack, IEEE & TPC leadership, certifications, cinematography, or how to hire him.';
+      "Hey there! I'm Kairo, Akash's portfolio guide.\n\nWhether you want the story behind projects like SignBridge or Smart Bus Tracking, a quick breakdown of his AI and cinematography skills, or his contact details and CV—just ask me like you would a friend.";
     messagesEl.appendChild(
       createMessageNode('assistant', welcomeText, [
-        { label: 'Inspect Projects', type: 'scroll', target: '#work' },
+        { label: 'See Projects', type: 'scroll', target: '#work' },
         { label: 'View Resume (CV)', type: 'resume' }
       ])
     );
@@ -319,19 +318,42 @@ export function initPortfolioChatbot() {
 
   function buildLocalResponse(query) {
     const q = query.toLowerCase().trim();
-    if (/^(hi|hello|hey|yo|greetings|good\s*(morning|afternoon|evening))\b/.test(q)) {
+
+    if (/^(hi|hello|hey|yo|hii+|hola|greetings|good\s*(morning|afternoon|evening))\b/.test(q)) {
       return {
         text:
-          `Hello! I'm Akash's portfolio assistant. Akash V G is a final-year B.Tech CSE student at College of Engineering Cherthala focusing on AI engineering, computer vision, Flutter, cybersecurity, and 35mm cinematography.\n\nWhat would you like to explore first?`,
+          "Hey! Good to have you here. I'm Kairo — I help visitors get to know Akash V G and what he builds.\n\nIn short, he's a final-year CSE student at College of Engineering Cherthala who blends AI & computer vision engineering with 35mm cinematography. Want to start with his projects, his tech stack, or his creative roles?",
         actions: [
-          { label: 'Selected Works', type: 'scroll', target: '#work' },
-          { label: 'Technical Optics', type: 'scroll', target: '#skills' },
+          { label: 'Best Projects', type: 'scroll', target: '#work' },
+          { label: 'Tech Stack', type: 'scroll', target: '#skills' },
+          { label: 'Get in Touch', type: 'scroll', target: '#contact' }
+        ]
+      };
+    }
+
+    if (/\b(thanks|thank you|thx|cool|awesome|nice|great|helpful|good job|love it)\b/.test(q)) {
+      return {
+        text:
+          "Anytime! Glad that helped. Feel free to poke around the rest of the site — or just ask if you want to pull up Akash's CV or drop him a message.",
+        actions: [
+          { label: 'Open Resume (CV)', type: 'resume' },
           { label: 'Contact Akash', type: 'scroll', target: '#contact' }
         ]
       };
     }
 
-    const followUp = /^(more|details|tell me more|explain|stack|tech stack|status|link|more info)\b/.test(q);
+    if (/\b(who are you|your name|what are you|kairo)\b/.test(q) && !q.includes('akash')) {
+      return {
+        text:
+          "I'm Kairo, the built-in AI guide for Akash's portfolio! Think of me as your studio assistant — I can walk you through any of Akash's builds, explain his tech & camera gear stack, or jump you straight to a section.",
+        actions: [
+          { label: 'About Akash', type: 'scroll', target: '#about' },
+          { label: 'See Projects', type: 'scroll', target: '#work' }
+        ]
+      };
+    }
+
+    const followUp = /^(more|details|tell me more|explain|stack|tech stack|status|link|more info|elaborate|how)\b/.test(q);
     let intents = scoreIntents(q);
     if (intents.length === 0 && followUp && lastTopic) {
       intents = [lastTopic];
@@ -356,9 +378,9 @@ export function initPortfolioChatbot() {
     if (topTwo.length === 0) {
       return {
         text:
-          `I answer questions about Akash V G's portfolio — including SignBridge, Smart Bus Tracking, AI Study Buddy, Gesture/AR Interface, his technical stack (Flutter, Python/OpenCV, Cybersecurity Grade S, Cinematography), TPC & IEEE roles, certifications, and resume.\n\nTry asking "What projects has he built?" or "How can I contact Akash?"`,
+          "Good question — I might have missed what you're looking for! I know everything on Akash's portfolio though: his projects (like SignBridge & Smart Bus Tracking), Flutter/AI/Cybersecurity skills, cinematography & IEEE/TPC roles, certificates, and how to contact him.\n\nWhich part should we look at?",
         actions: [
-          { label: 'Jump to Projects', type: 'scroll', target: '#work' },
+          { label: 'See Projects', type: 'scroll', target: '#work' },
           { label: 'View Resume (CV)', type: 'resume' }
         ]
       };
@@ -368,116 +390,126 @@ export function initPortfolioChatbot() {
       switch (intent) {
         case 'signbridge': {
           const p = PORTFOLIO_KB.projects.signbridge;
-          parts.push(`${p.title} (${p.status}): ${p.desc}\nTech Stack: ${p.stack.join(', ')}.`);
-          addAction({ label: 'Inspect Work Section', type: 'scroll', target: '#work' });
-          addAction({ label: 'GitHub Profile', type: 'url', target: PORTFOLIO_KB.profile.github });
+          parts.push(
+            `SignBridge is one of Akash's proudest builds (currently in ${p.status}). It's an AI interview and communication platform built for Deaf and Hard-of-Hearing candidates — translating Indian Sign Language in real time alongside two-way live transcription over WebRTC.\n\nUnder the hood, it runs on ${p.stack.join(', ')}.`
+          );
+          addAction({ label: 'See It in Work', type: 'scroll', target: '#work' });
+          addAction({ label: 'GitHub Repo', type: 'url', target: PORTFOLIO_KB.profile.github });
           break;
         }
         case 'smartbus': {
           const p = PORTFOLIO_KB.projects.smartbus;
-          parts.push(`${p.title} (${p.status}): ${p.desc}\nTech Stack: ${p.stack.join(', ')}.`);
-          addAction({ label: 'Inspect Work Section', type: 'scroll', target: '#work' });
+          parts.push(
+            `Smart Bus Tracking is already deployed and solves campus transit headaches — pairing face-recognition biometric attendance with live GPS tracking and safety alerts.\n\nHe built it using ${p.stack.join(', ')}.`
+          );
+          addAction({ label: 'See It in Work', type: 'scroll', target: '#work' });
           break;
         }
         case 'studybuddy': {
           const p = PORTFOLIO_KB.projects.studybuddy;
-          parts.push(`${p.title} (${p.status}): ${p.desc}\nPlanned Stack: ${p.stack.join(', ')}.`);
-          addAction({ label: 'View Roadmap in Work', type: 'scroll', target: '#work' });
+          parts.push(
+            `AI Study Buddy is on Akash's upcoming roadmap — the idea is to turn dense technical syllabi into interactive 3D concept maps with spaced repetition.\n\nPlanned stack: ${p.stack.join(', ')}.`
+          );
+          addAction({ label: 'Check Work Section', type: 'scroll', target: '#work' });
           break;
         }
         case 'gesture': {
           const p = PORTFOLIO_KB.projects.gesture;
-          parts.push(`${p.title} (${p.status}): ${p.desc}\nPlanned Stack: ${p.stack.join(', ')}.`);
-          addAction({ label: 'View Roadmap in Work', type: 'scroll', target: '#work' });
+          parts.push(
+            `Gesture / AR Interface is an upcoming lab concept for zero-contact spatial control — letting you manipulate media or 3D canvases just by moving your hand in mid-air using ${p.stack.join(', ')}.`
+          );
+          addAction({ label: 'Check Work Section', type: 'scroll', target: '#work' });
           break;
         }
         case 'projects': {
           parts.push(
-            'Featured & Planned Projects:\n' +
-              '• SignBridge (Production Pilot) — Real-time Indian Sign Language (ISL) interview AI using Python, MediaPipe, OpenCV, Deep Learning & WebRTC.\n' +
-              '• Smart Bus Tracking (Deployed) — Face-recognition biometric attendance, GPS fleet telemetry & safety alerts using Flutter, Firebase & Python.\n' +
-              '• Upcoming Roadmap — AI Study Buddy (3D concept graphs with Three.js & LLMs) and Gesture / AR Interface (MediaPipe Hands + WebGL).'
+            "Akash's portfolio covers both shipped systems and upcoming R&D:\n\n" +
+              "1. SignBridge (Production Pilot) — Real-time Indian Sign Language interview AI powered by Python, MediaPipe, OpenCV, and WebRTC.\n" +
+              "2. Smart Bus Tracking (Deployed) — College fleet tracking with face-recognition attendance and live GPS telemetry using Flutter & Firebase.\n" +
+              "3. Upcoming Concepts — AI Study Buddy (3D concept maps with Three.js & LLMs) and a Gesture / AR Interface."
           );
-          addAction({ label: 'Open Selected Works', type: 'scroll', target: '#work' });
+          addAction({ label: 'Jump to Projects', type: 'scroll', target: '#work' });
           addAction({ label: 'GitHub (@Akashvg2005)', type: 'url', target: PORTFOLIO_KB.profile.github });
           break;
         }
         case 'flutter': {
           const sk = PORTFOLIO_KB.skills[0];
           parts.push(
-            `${sk.name} (${sk.lens}): ${sk.detail} Used in production deployment on Smart Bus Tracking alongside Firebase and IoT telemetry, and backed by his Fawstech Innovations Flutter App Development certification.`
+            `Flutter & Dart is one of Akash's core strengths — from BLoC/Provider architectures to custom canvas rendering and offline caching. He used it directly on the deployed Smart Bus Tracking system and also holds a Flutter App Development certification from Fawstech Innovations.`
           );
-          addAction({ label: 'Technical Optics', type: 'scroll', target: '#skills' });
+          addAction({ label: 'See Technical Optics', type: 'scroll', target: '#skills' });
           break;
         }
         case 'ai': {
-          const aiSk = PORTFOLIO_KB.skills[3];
-          const webSk = PORTFOLIO_KB.skills[1];
           parts.push(
-            `AI & Neural Systems: ${aiSk.detail} Plus AI-assisted frontend workflows (${webSk.detail}). Applied in SignBridge (ISL recognition) and biometric vision in Smart Bus Tracking.`
+            "On the AI side, Akash works heavily in computer vision and neural workflows — OpenCV, MediaPipe, custom deep learning classifiers (like his ISL recognizer in SignBridge), plus LLM orchestration and AI-assisted frontend engineering."
           );
           addAction({ label: 'Inspect AI Projects', type: 'scroll', target: '#work' });
           addAction({ label: 'Technical Optics', type: 'scroll', target: '#skills' });
           break;
         }
         case 'security': {
-          const sec = PORTFOLIO_KB.skills[2];
           parts.push(
-            `Cybersecurity: ${sec.detail} Accredited by NIELIT Calicut (ISEA Phase III) in Sep 2026 with the highest Grade S.`
+            "He also has solid grounding in cybersecurity and ethical hacking — covering vulnerability assessment, network pentesting, and OWASP Top 10 security. Notably, he earned a Grade S (highest tier) from NIELIT Calicut under ISEA Phase III."
           );
-          addAction({ label: 'Certifications Archive', type: 'scroll', target: '#certifications' });
+          addAction({ label: 'See Certificate', type: 'scroll', target: '#certifications' });
           break;
         }
         case 'cinematography': {
-          const cine = PORTFOLIO_KB.skills[5];
           parts.push(
-            `Cinematography & Visual Direction (${cine.lens}): ${cine.detail} Akash also serves as Lead Videographer for the IEEE Student Branch (2023–Present), shooting multi-camera aftermovies, trailers, and technical symposia.`
+            "Outside of code, Akash is a dedicated cinematographer and colorist — working with 35mm framing, lighting design, camera kinematics, and DaVinci Resolve.\n\nThat's also why he serves as Lead Videographer for the IEEE Student Branch at his college, shooting aftermovies and technical symposiums."
           );
-          addAction({ label: 'Leadership & IEEE Role', type: 'scroll', target: '#leadership' });
-          addAction({ label: 'The Viewfinder (About)', type: 'scroll', target: '#about' });
+          addAction({ label: 'Leadership & IEEE', type: 'scroll', target: '#leadership' });
+          addAction({ label: 'About Akash', type: 'scroll', target: '#about' });
           break;
         }
         case 'skills': {
-          const list = PORTFOLIO_KB.skills.map((s) => `• ${s.name} (${s.lens})`).join('\n');
-          parts.push(`Core Technical Lens Kit:\n${list}`);
-          addAction({ label: 'Explore Technical Optics', type: 'scroll', target: '#skills' });
+          const list = PORTFOLIO_KB.skills.map((s) => `• ${s.name}`).join('\n');
+          parts.push(
+            `Akash organizes his skills like a prime camera lens kit:\n${list}\n\nFeel free to ask about any specific one if you'd like details!`
+          );
+          addAction({ label: 'Explore Tech Stack', type: 'scroll', target: '#skills' });
           break;
         }
         case 'leadership': {
-          const roles = PORTFOLIO_KB.leadership
-            .map((r) => `• ${r.role} — ${r.org} (${r.tenure}): ${r.detail}`)
-            .join('\n');
-          parts.push(`Leadership & Campus Experience:\n${roles}`);
-          addAction({ label: 'Jump to Experience', type: 'scroll', target: '#leadership' });
+          parts.push(
+            "On campus at College of Engineering Cherthala, Akash wears two big leadership hats:\n\n" +
+              "• Head of Public Relations (TPC, 2024–Present) — steering company outreach, corporate decks, and placement drives.\n" +
+              "• Lead Videographer (IEEE Student Branch, 2023–Present) — directing multi-camera event shoots, trailers, and color-graded releases."
+          );
+          addAction({ label: 'See Experience', type: 'scroll', target: '#leadership' });
           break;
         }
         case 'certifications': {
-          const certs = PORTFOLIO_KB.certifications
-            .map((c) => `• ${c.title} — ${c.issuer} (${c.date}, ${c.grade})`)
-            .join('\n');
-          parts.push(`Verified Certifications Archive:\n${certs}`);
-          addAction({ label: 'Inspect Certificates', type: 'scroll', target: '#certifications' });
+          parts.push(
+            "Here are Akash's verified certifications:\n\n" +
+              "• Cyber Security & Ethical Hacking — NIELIT Calicut (Grade S, Sep 2026)\n" +
+              "• Netflix Clone Using HTML — DevTown & GDG VIT-AP (Jun 2025)\n" +
+              "• Flutter App Development — Fawstech Innovations (Jun 2024)\n" +
+              "• EV Design & Testing in VR — Techmaghi (Jun 2025)\n\nYou can actually open and inspect the PDFs right in the Archive section."
+          );
+          addAction({ label: 'Open Certifications', type: 'scroll', target: '#certifications' });
           break;
         }
         case 'about': {
           const pr = PORTFOLIO_KB.profile;
           parts.push(
-            `${pr.name} is a ${pr.degree} student at ${pr.college} (${pr.location}).\n\n${pr.summary}`
+            `Akash V G is a ${pr.degree} student at ${pr.college} in Kerala, India.\n\nWhat makes his work unique is how he treats software and film with the same craft — building practical AI and Flutter systems while directing visual stories with camera precision.`
           );
-          addAction({ label: 'The Viewfinder (About)', type: 'scroll', target: '#about' });
+          addAction({ label: 'About Section', type: 'scroll', target: '#about' });
           addAction({ label: 'View Resume (CV)', type: 'resume' });
           break;
         }
         case 'arcade': {
           parts.push(
-            'Camera Hardware Arcade (Section 05) features 4 interactive mini-games built into the portfolio:\n• The Decisive Shutter (reflex timing)\n• Halide Runner (sensor dodger)\n• Focus Puller (rack focus dial game)\n• Rangefinder Snipe (rule-of-thirds targeting)'
+            "If you want a quick break, check out Section 05 — the Camera Hardware Arcade! It has 4 playable mini-games built right into the page: The Decisive Shutter, Halide Runner, Focus Puller, and Rangefinder Snipe."
           );
-          addAction({ label: 'Play in Arcade', type: 'scroll', target: '#arcade' });
+          addAction({ label: 'Try the Arcade', type: 'scroll', target: '#arcade' });
           break;
         }
         case 'resume': {
           parts.push(
-            'Akash V G’s verified Resume (CV) PDF (151KB) is available directly inside the portfolio inspector and for instant download.'
+            "Sure thing — you can preview Akash's full Resume (CV) PDF right here on the site or download a copy directly."
           );
           addAction({ label: 'Open Resume (CV)', type: 'resume' });
           break;
@@ -485,9 +517,9 @@ export function initPortfolioChatbot() {
         case 'contact': {
           const pr = PORTFOLIO_KB.profile;
           parts.push(
-            `Akash is open to engineering roles, technical collaboration, and cinematography projects.\n• Email: ${pr.email}\n• Location: ${pr.location}\n• GitHub: @Akashvg2005`
+            `Akash is currently open to engineering roles, AI/software collaborations, and cinematography projects!\n\nYou can reach him directly at ${pr.email}, check his code on GitHub (@Akashvg2005), or connect on LinkedIn.`
           );
-          addAction({ label: 'Jump to Contact', type: 'scroll', target: '#contact' });
+          addAction({ label: 'Go to Contact', type: 'scroll', target: '#contact' });
           addAction({ label: 'LinkedIn', type: 'url', target: pr.linkedin });
           addAction({ label: 'View Resume (CV)', type: 'resume' });
           break;
