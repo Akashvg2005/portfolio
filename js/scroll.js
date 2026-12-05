@@ -49,6 +49,9 @@ export function initScrollSystem() {
   // 2. Section Telemetry HUD Tracking (Side readout & Top Bar ISO/Shutter)
   initSideTelemetry();
 
+  // 2b. Keep sticky Hero height aligned across any viewport height
+  syncHeroStickyOffset();
+
   // 3. Entrance Reveals & GSAP ScrollTriggers
   if (!prefersReducedMotion && typeof gsap !== 'undefined') {
     initScrollAnimations();
@@ -73,16 +76,30 @@ export function initScrollSystem() {
   initTimelineLineDraw();
 
   // 8. Smooth Scroll Anchor Links with Audio Feedback
-  initSmoothScrollLinks();
+  initSmoothScrollLinks(lenis);
 
   return lenis;
+}
+
+function syncHeroStickyOffset() {
+  const heroEl = document.getElementById('hero');
+  if (!heroEl) return;
+
+  function updateOffset() {
+    const overflowY = heroEl.offsetHeight - window.innerHeight;
+    heroEl.style.top = overflowY > 0 ? `${-overflowY}px` : '0px';
+  }
+
+  updateOffset();
+  window.addEventListener('resize', updateOffset, { passive: true });
 }
 
 function initSideTelemetry() {
   const sideIndexEl = document.getElementById('side-telemetry-index');
   const sideLabelEl = document.getElementById('side-telemetry-label');
   const topTelemetry = document.querySelector('.telemetry-readout');
-  const sections = document.querySelectorAll('section[data-section-id]');
+  const sections = Array.from(document.querySelectorAll('section[data-section-id]'));
+  const coverSheet = document.getElementById('sections-cover-sheet');
   if (sections.length === 0) return;
 
   const sectionMeta = {
@@ -96,40 +113,65 @@ function initSideTelemetry() {
     contact: { index: '08', label: 'SHUTTER', telemetry: 'ISO 1600 · 1/30s · f/1.4' },
   };
 
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        const id = entry.target.getAttribute('data-section-id');
-        const meta = sectionMeta[id];
-        if (meta) {
-          // Trigger mechanical flip transition on side readout
-          if (sideIndexEl && sideLabelEl) {
-            sideIndexEl.classList.add('telemetry-flip');
-            sideLabelEl.classList.add('telemetry-flip');
+  let currentActiveId = 'hero';
 
-            setTimeout(() => {
-              sideIndexEl.textContent = meta.index;
-              sideLabelEl.textContent = meta.label;
-              sideIndexEl.classList.remove('telemetry-flip');
-              sideLabelEl.classList.remove('telemetry-flip');
-            }, 120);
-          }
+  function applyTelemetry(id) {
+    if (!id || id === currentActiveId) return;
+    const meta = sectionMeta[id];
+    if (!meta) return;
+    currentActiveId = id;
 
-          // Top bar exposure telemetry update with soft fade
-          if (topTelemetry && meta.telemetry) {
-            topTelemetry.style.transition = 'opacity 0.2s ease';
-            topTelemetry.style.opacity = '0.35';
-            setTimeout(() => {
-              topTelemetry.textContent = meta.telemetry;
-              topTelemetry.style.opacity = '1';
-            }, 150);
-          }
-        }
+    // Trigger mechanical flip transition on side readout
+    if (sideIndexEl && sideLabelEl) {
+      sideIndexEl.classList.add('telemetry-flip');
+      sideLabelEl.classList.add('telemetry-flip');
+
+      setTimeout(() => {
+        sideIndexEl.textContent = meta.index;
+        sideLabelEl.textContent = meta.label;
+        sideIndexEl.classList.remove('telemetry-flip');
+        sideLabelEl.classList.remove('telemetry-flip');
+      }, 120);
+    }
+
+    // Top bar exposure telemetry update with soft fade
+    if (topTelemetry && meta.telemetry) {
+      topTelemetry.style.transition = 'opacity 0.2s ease';
+      topTelemetry.style.opacity = '0.35';
+      setTimeout(() => {
+        topTelemetry.textContent = meta.telemetry;
+        topTelemetry.style.opacity = '1';
+      }, 150);
+    }
+  }
+
+  function updateActiveSection() {
+    const vh = window.innerHeight;
+    // While #hero is visible above the rising cover sheet, keep telemetry locked on 01 EXPOSURE
+    if (coverSheet && coverSheet.getBoundingClientRect().top > vh * 0.48) {
+      applyTelemetry('hero');
+      return;
+    }
+
+    const focalLine = vh * 0.42;
+    let matchedId = null;
+    for (const sec of sections) {
+      const id = sec.getAttribute('data-section-id');
+      if (id === 'hero') continue;
+      const rect = sec.getBoundingClientRect();
+      if (rect.top <= focalLine && rect.bottom >= focalLine) {
+        matchedId = id;
+        break;
       }
-    });
-  }, { threshold: 0.35 });
+    }
 
-  sections.forEach((sec) => observer.observe(sec));
+    if (matchedId) {
+      applyTelemetry(matchedId);
+    }
+  }
+
+  window.addEventListener('scroll', updateActiveSection, { passive: true });
+  updateActiveSection();
 }
 
 function initScrollAnimations() {
@@ -188,8 +230,8 @@ function initScrollAnimations() {
     }
   });
 
-  // C. Parallax for background outlined section numbers
-  const parallaxNums = document.querySelectorAll('.parallax-number');
+  // C. Parallax for background outlined section numbers (exclude stationary #hero)
+  const parallaxNums = document.querySelectorAll('.section-camera-frame:not(#hero) .parallax-number');
   parallaxNums.forEach((num) => {
     gsap.fromTo(num,
       { y: -40 },
@@ -206,32 +248,23 @@ function initScrollAnimations() {
     );
   });
 
-  // D. Hero 3-speed parallax
-  const heroText = document.querySelector('.hero-content-box');
-  const heroCanvas = document.getElementById('hero-lens-canvas');
-  if (heroText && heroCanvas) {
-    gsap.to(heroText, {
-      y: 120,
-      opacity: 0.2,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: '#hero',
-        start: 'top top',
-        end: 'bottom top',
-        scrub: true
+  // D. Stationary Hero curtain-cover scrim as the rising sheet glides upward over it
+  const coverSheet = document.getElementById('sections-cover-sheet');
+  const heroScrim = document.querySelector('.hero-cover-scrim');
+  if (coverSheet && heroScrim) {
+    gsap.fromTo(heroScrim,
+      { opacity: 0 },
+      {
+        opacity: 0.72,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: coverSheet,
+          start: 'top bottom',
+          end: 'top top',
+          scrub: true
+        }
       }
-    });
-
-    gsap.to(heroCanvas, {
-      y: 180,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: '#hero',
-        start: 'top top',
-        end: 'bottom top',
-        scrub: true
-      }
-    });
+    );
   }
 }
 
@@ -366,7 +399,7 @@ function initTimelineLineDraw() {
 /**
  * Smooth Scroll Links with Audio Shutter Feedback
  */
-function initSmoothScrollLinks() {
+function initSmoothScrollLinks(lenis) {
   const links = document.querySelectorAll('a[href^="#"]');
   links.forEach((link) => {
     link.addEventListener('click', (e) => {
@@ -376,7 +409,15 @@ function initSmoothScrollLinks() {
         if (targetEl) {
           e.preventDefault();
           window.__playShutterSound?.();
-          targetEl.scrollIntoView({ behavior: 'smooth' });
+          // Sticky #hero lives at scroll top 0; scrolling to 0 reveals it cleanly beneath the cover sheet
+          const scrollTarget = targetId === '#hero' ? 0 : targetEl;
+          if (lenis) {
+            lenis.scrollTo(scrollTarget, { duration: 1.2 });
+          } else if (scrollTarget === 0) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else {
+            targetEl.scrollIntoView({ behavior: 'smooth' });
+          }
         }
       }
     });

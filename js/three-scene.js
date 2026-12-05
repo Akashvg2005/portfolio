@@ -178,8 +178,9 @@ export function initThreeScene() {
     targetRotX = 0.35 - mouseNormY * 0.25;
   }, { passive: true });
 
-  // 5. Performance: Off-Screen Visibility Observer
+  // 5. Performance: Off-Screen & Cover-Sheet Visibility Observer
   let isVisible = true;
+  const coverSheet = document.getElementById('sections-cover-sheet');
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       isVisible = entry.isIntersecting;
@@ -194,6 +195,7 @@ export function initThreeScene() {
   function animate(now) {
     requestAnimationFrame(animate);
     if (!isVisible) return;
+    if (coverSheet && coverSheet.getBoundingClientRect().top <= -2) return;
 
     const delta = (now - lastTime) * 0.001;
     lastTime = now;

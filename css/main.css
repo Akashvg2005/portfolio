@@ -64,7 +64,7 @@ body {
   background-color: var(--bg-graphite);
   min-height: 100vh;
   position: relative;
-  overflow-x: hidden;
+  overflow-x: clip; /* Preserves position: sticky while preventing horizontal overflow */
   line-height: 1.6;
 }
 
@@ -1367,7 +1367,7 @@ body.exposed .fixed-side-telemetry {
 }
 
 /* ==========================================================================
-   8. HERO SECTION ("01 / EXPOSURE")
+   8. HERO SECTION ("01 / EXPOSURE") & UPWARD CURTAIN SHEET HANDOFF
    ========================================================================== */
 #hero {
   min-height: 100vh;
@@ -1375,9 +1375,11 @@ body.exposed .fixed-side-telemetry {
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
-  position: relative;
-  padding-top: calc(var(--nav-height) + 40px);
-  padding-bottom: 60px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-top: calc(var(--nav-height) + 28px);
+  padding-bottom: 44px;
   filter: blur(8px);
   transform: scale(0.98) translateY(14px) translateZ(0);
   transition: filter 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1389,12 +1391,44 @@ body.exposed #hero {
   transform: scale(1.0) translateY(0) translateZ(0);
 }
 
+/* Full-bleed optical shadow veil across stationary Hero as below page covers it */
+.hero-cover-scrim {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at 50% 60%, rgba(10, 11, 13, 0.72) 0%, rgba(10, 11, 13, 0.92) 100%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 8;
+  will-change: opacity;
+}
+
+body.theme-chrome .hero-cover-scrim {
+  background: radial-gradient(ellipse at 50% 60%, rgba(180, 186, 194, 0.65) 0%, rgba(155, 162, 172, 0.88) 100%);
+}
+
+/* Opaque Rising Sheet: Balancing Sections (#about -> #contact) come upward & cover #hero */
+.sections-cover-sheet {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  background-color: var(--bg-graphite);
+  box-shadow: 0 -36px 85px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(246, 247, 248, 0.14);
+}
+
+body.theme-chrome .sections-cover-sheet {
+  box-shadow: 0 -28px 70px rgba(10, 12, 16, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+}
+
 /* Minimalist Optical Scroll Cue */
 .hero-scroll-cue {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  margin-top: 36px;
+  margin-top: 24px;
   text-decoration: none;
   color: var(--text-slate);
   font-family: var(--font-mono);
@@ -1689,7 +1723,7 @@ body.theme-chrome .hero-exposure-badge:hover .recalibrate-cue {
 .hero-lens-stage {
   position: relative;
   width: 100%;
-  height: 520px;
+  height: clamp(340px, 50vh, 520px);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -3298,6 +3332,8 @@ body.theme-chrome .film-frame::before {
    16. FOOTER TELEMETRY PLATE
    ========================================================================== */
 .camera-footer {
+  position: relative;
+  z-index: 2;
   width: 100%;
   border-top: 1px solid var(--border-steel);
   background: #0f1012;
@@ -3524,7 +3560,7 @@ body.theme-chrome .film-frame::before {
   }
 
   .hero-lens-stage {
-    height: 380px;
+    height: 280px;
   }
 
   .about-grid {
@@ -3620,6 +3656,7 @@ body.theme-chrome .film-frame::before {
 
 /* Global Hardware Surface Transitions */
 body,
+.sections-cover-sheet,
 .top-bar-nav,
 .tilt-metal-card,
 .spec-tile,
