@@ -1,0 +1,185 @@
+================================================================================
+SILVER HALIDE — PORTFOLIO UI DESIGN PLAN
+Author / Subject: Akash V G (AI Engineer & Cinematographer)
+Target Workspace: index.html, css/main.css, js/*.js
+================================================================================
+
+1. CORE DESIGN CONCEPT ("SILVER HALIDE")
+--------------------------------------------------------------------------------
+A monochromatic 35mm cinema aesthetic fused with machined aluminum and anodized
+camera hardware. Every surface, transition, and interactive control evokes an
+optical lens barrel, mechanical shutter blade, or analog rangefinder viewfinder.
+
+- Visual Philosophy: Pure noir-and-chrome restraint. Monochrome silver/graphite
+  tonality throughout (only a subtle optical REC indicator pulse uses color).
+- Motion Language: Smooth hardware-accelerated mechanical curves
+  (cubic-bezier(0.16, 1, 0.3, 1) and cubic-bezier(0.2, 0.7, 0.2, 1)) without
+  bouncy or cartoonish easing.
+- Sensory Immersion: Optional procedural 35mm analog film grain canvas (3.8%
+  opacity) and synthesized Web Audio API mechanical shutter/clapper sounds.
+
+
+2. COLOR TOKENS & DUAL HARDWARE FINISHES
+--------------------------------------------------------------------------------
+Primary Mode — Matte Black Halide ("FINISH // NOIR"):
+  - Core Canvas Background (--bg-graphite)       : #141517
+  - Elevated Panels & Film Cards (--bg-charcoal) : #1E2023
+  - Recessed Wells & Plates (--bg-dark-plate)    : #101113
+  - Machined Borders & Hairlines (--border-steel): #34373C
+  - Muted Readouts (--text-slate)                : #6E737A
+  - Body Copy & Icons (--text-silver)            : #B8BCC2
+  - Headings & Active States (--text-light-silver): #E4E6E9
+  - Specular Highlights (--highlight-specular)   : #F6F7F8
+
+Alternate Mode — Brushed Silver Chrome ("FINISH // CHROME"):
+  - Canvas (--bg-graphite)                       : #D8DCE1
+  - Elevated Satin Plates (--bg-charcoal)        : #E5E9EE
+  - Recessed Milled Aluminum (--bg-dark-plate)   : #CCD1D7
+  - Steel Dividers (--border-steel)              : #A4ACB5
+  - Body Copy (--text-silver)                    : #202328
+  - Deep Ink Headings (--text-light-silver)      : #090A0C
+  - Finish Switch Effect                         : 220ms optical shutter flash
+
+Intro Card Palette:
+  - Deep Near-Black Background (--intro-bg)      : #0a0b0d
+  - Silver Primary (--intro-silver)              : #c9ced6
+  - White Highlight (--intro-white)              : #eef1f5
+  - Graphite Secondary (--intro-graphite)        : #6b717b
+
+
+3. TYPOGRAPHY SYSTEM
+--------------------------------------------------------------------------------
+- Display Headings (--font-display) : 'Instrument Serif', Georgia, serif
+  * Editorial cinema title treatment with diagonal brushed-metal gradient text
+    clips (-webkit-background-clip: text).
+- Body Copy (--font-body)           : 'Inter Tight', sans-serif
+- Telemetry & Hardware Labels (--font-mono): 'IBM Plex Mono', monospace
+  * Uppercase tracked readouts for shutter speed, ISO, aperture, and frame IDs.
+
+
+4. ENTRY CARD / CINEMATIC TITLE SEQUENCE (2.39:1 ANAMORPHIC INTRO)
+--------------------------------------------------------------------------------
+Files: index.html (#cinematic-intro), css/main.css, js/loader.js, js/intro-3d.js
+
+Visual Stack (Back to Front):
+  1. Background Stage (.intro-bg-stage): Near-black radial stage with vignette,
+     film grain, and subtle push-in scale (1.06 -> 1.0).
+  2. 2.39:1 Anamorphic Letterbox Bars: Top & bottom cinema mattes sliding in.
+  3. 35mm Cinema Viewfinder HUD (.intro-hud-layer):
+     - Top-Left  : Live 24fps rolling timecode (00:00:01:00) + REC blink dot.
+     - Top-Right : ANAMORPHIC 2.39:1 / 35mm * T1.4.
+     - Bottom-Left: Real-time TILT & PAN degree readout tracking cursor.
+     - Bottom-Right: SHUTTER: 1/50s * ISO 100.
+  4. Rotating 3D Optical Aperture Gyroscope (js/intro-3d.js -> #intro-3d-canvas):
+     - Positioned directly behind "Akash V G".
+     - Outer calibrated aperture bezel with 24 radial tick notches.
+     - Interlocking dual-axis gimbal pitch/yaw ring with chrome pivot studs.
+     - 8 mechanical iris blades with subtle respiratory pulsing.
+     - Floating refractive icosahedron glass core + wireframe facet cage.
+     - Dual orbiting focal sparkle nodes + cursor-tracked 3D tilt inertia.
+  5. Volumetric Lens Bloom & Translucent Glow (.intro-lens-bloom,
+     .intro-transparent-glow) + Optical Focus Reticle Brackets ([ + ]).
+  6. Foreground Name ("Akash V G"):
+     - Individual staggered 3D kinetic glyphs (.intro-char) rack-focusing from
+       heavy bokeh (blur(36px), brightness(2.2)) to razor sharp focus.
+     - 3D machined metallic relief texture with bevel drop-shadows, cyan-tinted
+       transparent glow envelope, and continuous diagonal specular light sweep.
+  7. Entry Controls:
+     - Immediate ready cue: "Scroll down or click to enter [ ROLL WHEEL ]",
+       triggered by mouse wheel down, touch swipe up, click, Enter/Space/Down,
+       or Skip Intro.
+     - ?skipIntro=1 / prefers-reduced-motion support + home page REPLAY INTRO.
+
+Scroll-to-Enter Optical Handoff:
+  - Name & 3D gyroscope push toward the viewer (scale 2.6, Z +120px) and
+    bloom into soft focus fade-out as top/bottom letterbox mattes open,
+    blending seamlessly as #hero's .hero-name sharpens from blur(14px) -> 0.
+
+
+5. CAMERA-STYLE NAVIGATION & TELEMETRY HUD
+--------------------------------------------------------------------------------
+Files: index.html (.camera-corner-hud, .camera-mode-dock), css/main.css,
+       js/scroll.js, js/main.js
+
+Instead of an ordinary full-width website top bar, navigation emulates a real
+camera monitor and SLR rotary mode dial:
+
+  1. Floating Corner Hardware Plates (.camera-corner-hud):
+     - Top-Left Brand Plate (.brand-camera-plate):
+       Rotating aperture icon + "Akash V G" + "50mm f/1.4 // Silver Halide"
+       (clicking returns smoothly to Hero at scroll top 0).
+     - Top-Right Camera Control Strip (.top-bar-telemetry):
+       Live dynamic exposure telemetry readout (ISO / Shutter / f-stop per
+       section), FINISH (NOIR/CHROME) toggle, AUDIO (35mm ON/OFF) toggle, and
+       CV // 35mm modal trigger.
+  2. Bottom-Center Rotary Mode Dial & Calibrated Scale Dock (.camera-mode-dock):
+     - Rotary Knurled Hardware Wheel (#dial-wheel-ring + #dial-mode-code):
+       Rotates mechanically in 45deg increments (M01 -> M08) to match active
+       section on scroll, and previews stop rotation angle when hovering links.
+     - 8 Engraved Scale Stops (.dial-stop-link) with calibrated ruler tick marks
+       (01 Hero through 08 Contact) that illuminate on hover and active lock.
+     - Mobile Optimization: Thumb-scrollable horizontal scale track at bottom
+       with auto-centered active stop.
+  3. Bottom-Left Fixed Side Telemetry HUD (.fixed-side-telemetry):
+     - Mechanical flip readout showing current frame index & label (e.g., 01 /
+       EXPOSURE) synced cleanly across both scroll directions.
+
+
+6. PAGE FLOW & SECTION TRANSITION ARCHITECTURE
+--------------------------------------------------------------------------------
+Scroll Engine: Lenis smooth vertical inertia synced with GSAP ScrollTrigger.
+
+Stationary Hero + Rising Curtain Cover Transition:
+  - #hero stays pinned in place (position: sticky; top: 0; z-index: 1), synced
+    with overflow-x: clip on body and dynamic sticky offset for short screens.
+  - All subsequent sections (#about -> #contact) reside inside a full-bleed
+    opaque wrapper (.sections-cover-sheet, z-index: 2, bg: var(--bg-graphite))
+    with a machined top edge highlight and upward cast shadow.
+  - Scrolling down glides #about and the following sections upward to cover the
+    stationary #hero slide while .hero-cover-scrim gently deepens shadow depth.
+  - #hero-lens-canvas WebGL loop automatically pauses once #sections-cover-sheet
+    occludes the viewport and resumes immediately when scrolling back up.
+
+
+7. SECTION INVENTORY (FRAMES 01 - 08)
+--------------------------------------------------------------------------------
+  01 // EXPOSURE (#hero)
+     - 2-column split: Hero typography/CTAs + interactive 3D Three.js machined
+       chrome camera lens (#hero-lens-canvas) with cursor tilt & optical iris.
+  02 // CALIBRATED VIEWFINDER (#about)
+     - "The Viewfinder": 5-frame portrait shutter slideshow with optical flash,
+       curtain wipe reveal, and live camera viewfinder brackets.
+  03 // 35mm NEGATIVE ARCHIVE (#work)
+     - "Selected Works": Horizontal 2.39:1 film strip cards with sprocket holes,
+       3D card tilt specular glare, internal image parallax, and frame counter.
+  04 // MACHINED LENS KIT (#skills)
+     - "Technical Optics": Tactile metallic optical specification tiles.
+  05 // MACHINED GAME CENTRE (#arcade)
+     - "Silver Halide Arcade": Interactive retro camera-hardware mini-games
+       (The Decisive Shutter, Halide Runner, Focus Puller, Rangefinder Snipe).
+  06 // CAMPUS RESPONSIBILITIES (#leadership)
+     - "Leadership & Roles": Vertical timeline with scroll-drawn silver track.
+  07 // VERIFIED ACCREDITATIONS (#certifications)
+     - "Certifications Archive": Film-frame credential cards opening full-color
+       PDF/image modal inspectors (#cert-modal).
+  08 // EXPOSURE COMPLETE (#contact) + FOOTER
+     - Magnetic email shutter CTA ("Let's Cook something."), GitHub/LinkedIn
+       telemetry pills, and Resume PDF modal inspector (#resume-modal).
+
+
+8. CUSTOM VIEWFINDER CURSOR (DESKTOP)
+--------------------------------------------------------------------------------
+File: js/cursor.js
+- 6px zero-latency center dot + 36px damped optical trailing ring (lerp 0.22).
+- Corner autofocus brackets snap inward on buttons/links; context labels change
+  dynamically to VIEW (project frames), REC (media), and < DRAG > (sliders).
+- Automatically hidden during the entry title sequence and on touch devices.
+
+
+9. PERFORMANCE & ACCESSIBILITY RULES
+--------------------------------------------------------------------------------
+- GPU-only animation properties (transform, opacity, filter); zero layout shifts.
+- Three.js loops pause when off-screen or hidden behind the cover sheet.
+- Full @media (prefers-reduced-motion: reduce) fallbacks skip intro, blur
+  hunting, parallax, and WebGL continuous rotation while keeping instant access.
+================================================================================
