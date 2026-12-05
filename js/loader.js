@@ -99,6 +99,7 @@ export function initLoader(onComplete) {
   const titleFrame = document.getElementById('intro-title-frame');
   const nameWrap = document.getElementById('intro-name-wrap');
   const titleName = document.getElementById('intro-title-name');
+  const nameReflection = document.getElementById('intro-name-reflection');
   const chars = introEl.querySelectorAll('.intro-char');
   const hairlines = introEl.querySelectorAll('.intro-hairline');
   const creditTop = document.getElementById('intro-credit-top');
@@ -207,6 +208,9 @@ export function initLoader(onComplete) {
       c.style.filter = 'none';
       c.style.transform = 'none';
     });
+    if (nameReflection) {
+      nameReflection.style.opacity = '0.42';
+    }
     hairlines.forEach((h) => {
       h.style.opacity = '1';
       h.style.transform = 'scaleX(1)';
@@ -289,7 +293,8 @@ export function initLoader(onComplete) {
     // Reset DOM properties before timeline starts
     gsap.set(introEl, { opacity: 1, display: 'flex', pointerEvents: 'auto' });
     gsap.set([topMatte, bottomMatte], { yPercent: (i) => (i === 0 ? -100 : 100) });
-    gsap.set(chars, { opacity: 0, scale: 0.9, filter: 'blur(36px)' });
+    gsap.set(chars, { opacity: 0, scale: 0.88, rotateY: -18, filter: 'blur(26px)' });
+    if (nameReflection) gsap.set(nameReflection, { opacity: 0 });
     gsap.set(hairlines, { scaleX: 0, opacity: 0 });
     gsap.set([creditTop, roleLine, creditBottom], { opacity: 0, y: 6 });
     gsap.set([enterCueEl, reticle], { opacity: 0 });
@@ -470,11 +475,20 @@ export function initLoader(onComplete) {
     introTimeline.to(chars, {
       opacity: 1,
       scale: 1,
+      rotateY: 0,
       filter: 'blur(0px)',
       duration: 1.4,
-      stagger: 0.04,
+      stagger: 0.045,
       ease: 'power3.out'
     }, 2.5);
+
+    if (nameReflection) {
+      introTimeline.to(nameReflection, {
+        opacity: 0.45,
+        duration: 1.0,
+        ease: 'power2.out'
+      }, 3.6);
+    }
 
     // 4.54s (0.4s after name settles): Italic role line fades gently in
     if (roleLine) {

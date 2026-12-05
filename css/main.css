@@ -473,14 +473,12 @@ body:not(.site-entered) #viewfinder-cursor {
   opacity: 0.85;
 }
 
-/* "Akash / V G" Classic Didone Title Card Typography (Bodoni Moda Display) */
+/* "Akash / V G" Engraved Cinema Title Font (Cinzel + Liquid Chrome Reflections) */
 .intro-title-name {
-  font-family: 'Bodoni Moda', 'Didot', 'Bodoni 72', Georgia, serif;
-  font-weight: 500;
-  font-optical-sizing: auto;
-  font-variation-settings: "opsz" 96;
-  letter-spacing: 0.04em;
-  line-height: 0.96;
+  font-family: 'Cinzel', 'Trajan Pro', Georgia, serif;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 0.98;
   margin: 0;
   padding: clamp(6px, 0.8vh, 12px) 0;
   text-align: center;
@@ -491,10 +489,10 @@ body:not(.site-entered) #viewfinder-cursor {
   z-index: 2;
   transform: translateZ(24px);
 
-  /* Crisp relief shadow with faint cyan-tinted studio glow */
+  /* Crisp 2-pass machined bevel & studio halo */
   filter:
-    drop-shadow(2px 3px 3px rgba(5, 7, 10, 0.92))
-    drop-shadow(0 0 18px rgba(210, 235, 255, 0.32));
+    drop-shadow(-1px -1.5px 0px rgba(255, 255, 255, 0.72))
+    drop-shadow(0 8px 14px rgba(0, 0, 0, 0.92));
 
   will-change: transform, opacity;
 }
@@ -507,48 +505,102 @@ body:not(.site-entered) #viewfinder-cursor {
 }
 
 .intro-name-line-primary {
-  font-size: clamp(4.6rem, min(13vw, 23vh), 16.5rem);
-  line-height: 0.92;
-  letter-spacing: 0.04em;
+  font-size: clamp(4.2rem, min(11.5vw, 20vh), 14.5rem);
+  line-height: 0.94;
+  letter-spacing: 0.09em;
 }
 
 .intro-name-line-secondary {
-  font-size: clamp(2.1rem, min(5.2vw, 9.2vh), 6.2rem);
+  font-size: clamp(1.85rem, min(4.6vw, 8.2vh), 5.4rem);
   line-height: 1.08;
-  letter-spacing: 0.22em;
-  margin-top: 0.06em;
+  letter-spacing: 0.28em;
+  margin-top: 0.1em;
 }
 
-/* Individual Glyphs in Machined Silver Gradient Clip (Rack Focus blur 36px -> 0 via GSAP) */
+/* Individual Glyphs in High-Contrast Liquid-Platinum Horizon Reflections */
 .intro-char {
   display: inline-block;
   position: relative;
   color: var(--text-light-silver);
   background: linear-gradient(
-    135deg,
-    var(--text-light-silver) 0%,
-    var(--text-silver) 32%,
-    var(--text-light-silver) 50%,
-    var(--text-silver) 68%,
-    var(--text-light-silver) 100%
+    118deg,
+    #8E96A4 0%,
+    #FFFFFF 18%,
+    #B8C0CE 30%,
+    #2E343E 46%,
+    #FFFFFF 51%,
+    #D6DCE6 58%,
+    #525A66 74%,
+    #FFFFFF 88%,
+    #9AA3B2 100%
   );
-  background-size: 260% 100%;
+  background-size: 280% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   opacity: 0;
   will-change: transform, filter, opacity;
-  animation: nameLightSweep 6.5s ease-in-out calc(4.2s + var(--char-idx) * 0.12s) infinite;
+  animation: nameLightSweep 4.8s ease-in-out calc(4.0s + var(--char-idx) * 0.1s) infinite;
 }
 
 .intro-char-space {
   display: inline-block;
-  width: 0.32em;
+  width: 0.36em;
 }
 
 @keyframes nameLightSweep {
-  0% { background-position: 130% 0; }
-  45%, 100% { background-position: -130% 0; }
+  0% { background-position: 140% 0; }
+  48%, 100% { background-position: -140% 0; }
+}
+
+/* Optical Dark-Glass Floor Reflection Underneath Name */
+.intro-name-reflection {
+  position: absolute;
+  top: 86%;
+  left: 50%;
+  transform: translateX(-50%) scaleY(-0.42) skewX(-5deg);
+  transform-origin: top center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: 'Cinzel', 'Trajan Pro', Georgia, serif;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  filter: blur(1.4px);
+  color: rgba(228, 232, 240, 0.34);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.12) 45%, transparent 82%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.12) 45%, transparent 82%);
+  will-change: opacity, transform;
+}
+
+.intro-reflect-primary {
+  font-size: clamp(4.2rem, min(11.5vw, 20vh), 14.5rem);
+  line-height: 0.94;
+  letter-spacing: 0.09em;
+}
+
+.intro-reflect-secondary {
+  font-size: clamp(1.85rem, min(4.6vw, 8.2vh), 5.4rem);
+  line-height: 1.08;
+  letter-spacing: 0.28em;
+  margin-top: 0.1em;
+}
+
+/* Subtle Optical Rim Glow Ring Behind Name */
+.intro-name-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  transform-origin: center center;
+  transform-style: preserve-3d;
+  perspective: 1000px;
+  will-change: transform, opacity;
 }
 
 /* Role Line in Italic Accent (Cormorant Garamond Italic) */
@@ -807,6 +859,12 @@ body:not(.site-entered) #viewfinder-cursor {
     animation: none !important;
     opacity: 1 !important;
     transform: scaleX(1) !important;
+  }
+
+  .intro-name-reflection {
+    animation: none !important;
+    opacity: 0.35 !important;
+    filter: none !important;
   }
 
   .intro-3d-canvas,
@@ -3951,13 +4009,34 @@ body.theme-chrome .nav-link-item.dial-stop-link.is-active .dial-stop-num {
 
 /* Typography Gradient Mask in Chrome Finish */
 body.theme-chrome .text-brushed-metal,
-body.theme-chrome .intro-title-name,
-body.theme-chrome .intro-char {
+body.theme-chrome .intro-title-name {
   color: #090A0C;
   background: linear-gradient(135deg, #090A0C 0%, #353942 50%, #090A0C 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+
+body.theme-chrome .intro-char {
+  color: #090A0C;
+  background: linear-gradient(
+    118deg,
+    #090A0C 0%,
+    #525864 18%,
+    #090A0C 32%,
+    #78808E 50%,
+    #090A0C 68%,
+    #484F5A 86%,
+    #090A0C 100%
+  );
+  background-size: 280% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+body.theme-chrome .intro-name-reflection {
+  color: rgba(15, 18, 22, 0.25);
 }
 
 body.theme-chrome .intro-title-name {
