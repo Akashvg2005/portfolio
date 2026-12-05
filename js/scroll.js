@@ -16,17 +16,14 @@
 export function initScrollSystem() {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // 1. Initialize Lenis Smooth Scrolling
-  let lenis = null;
-  if (!prefersReducedMotion && typeof Lenis !== 'undefined') {
+  // 1. Reuse single shared Lenis instance initialized by loader.js (or create fallback)
+  let lenis = window.__lenis || null;
+  if (!lenis && !prefersReducedMotion && typeof Lenis !== 'undefined') {
     lenis = new Lenis({
-      duration: 1.25,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: 'vertical',
-      gestureOrientation: 'vertical',
+      duration: 1.1,
       smoothWheel: true,
-      wheelMultiplier: 0.9,
     });
+    window.__lenis = lenis;
 
     // Sync Lenis with GSAP ScrollTrigger
     if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
@@ -44,6 +41,8 @@ export function initScrollSystem() {
       }
       requestAnimationFrame(raf);
     }
+  } else if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+    gsap.registerPlugin(ScrollTrigger);
   }
 
   // 2. Section Telemetry HUD Tracking (Side readout & Top Bar ISO/Shutter)
@@ -294,6 +293,30 @@ function initScrollAnimations() {
       }
     );
   }
+
+  // E. Section Cuts: 220ms optical white flash edit point when a section enters the cover sheet
+  const flashEl = document.getElementById('theme-transition-flash');
+  const coverSections = document.querySelectorAll('#sections-cover-sheet > section[data-section-id]');
+  let lastCutFlashTime = 0;
+
+  function triggerSectionCutFlash() {
+    if (!document.body.classList.contains('site-entered') || !flashEl) return;
+    const now = performance.now();
+    if (now - lastCutFlashTime < 260) return;
+    lastCutFlashTime = now;
+    flashEl.classList.add('is-flashing');
+    setTimeout(() => {
+      flashEl.classList.remove('is-flashing');
+    }, 220);
+  }
+
+  coverSections.forEach((sec) => {
+    ScrollTrigger.create({
+      trigger: sec,
+      start: 'top 68%',
+      onEnter: triggerSectionCutFlash
+    });
+  });
 }
 
 /**

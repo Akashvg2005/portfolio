@@ -1,92 +1,487 @@
 /**
- * SILVER HALIDE - 2.39:1 CINEMATIC FILM INTRO (Title Sequence)
- * Based on the UI Plan for Akash's Portfolio Build
- * 
- * Features:
- *  - Optical Defocus Hunting: first blurs out heavily into deep bokeh, then critically focuses onto the name
- *  - Editorial Display Serif font style with brushed platinum sheen
- *  - Anamorphic horizontal flare streak across the letters
- *  - 3D Interactive Cursor Parallax during playback and waiting state
- *  - Scroll-to-Enter: scrolling down (wheel, touch drag, down arrow) smoothly transforms the intro card into the home page
- *  - Layered Parallax Handoff: letterbox bars peel away, title dollies in Z-space, and hero plane rises with rack focus
+ * SILVER HALIDE - 2.39:1 CINEMATIC FILM INTRO & SHARED CLOCK ORCHESTRATOR
+ *
+ * Libraries:
+ *  - Three.js (via initIntro3D on #intro-3d-canvas)
+ *  - GSAP + ScrollTrigger (7-second master intro timeline + scrub scroll handoff)
+ *  - Lenis (Single shared smooth-scroll instance locked during intro, synced to GSAP ticker)
  */
 
 import { initIntro3D } from './intro-3d.js';
 
+// Exact CSS cubic-bezier(x1, y1, x2, y2) solver for GSAP mattes
+function createCubicBezierEase(x1, y1, x2, y2) {
+  return function (t) {
+    if (t <= 0) return 0;
+    if (t >= 1) return 1;
+    let u = t;
+    for (let i = 0; i < 6; i++) {
+      const inv = 1 - u;
+      const x = 3 * inv * inv * u * x1 + 3 * inv * u * u * x2 + u * u * u;
+      const dx = 3 * inv * inv * x1 + 6 * inv * u * (x2 - x1) + 3 * u * u * (1 - x2);
+      if (Math.abs(dx) < 1e-5) break;
+      u = Math.max(0, Math.min(1, u - (x - t) / dx));
+    }
+    const inv = 1 - u;
+    return 3 * inv * inv * u * y1 + 3 * inv * u * u * y2 + u * u * u;
+  };
+}
+
+function formatTimecodeFrames(totalFrames) {
+  const clamped = Math.max(0, Math.round(totalFrames));
+  const ff = clamped % 24;
+  const totalSec = Math.floor(clamped / 24);
+  const ss = totalSec % 60;
+  const mm = Math.floor(totalSec / 60) % 60;
+  return `00:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}:${String(ff).padStart(2, '0')}`;
+}
+
 export function initLoader(onComplete) {
   const introEl = document.getElementById('cinematic-intro');
   const skipBtn = document.getElementById('intro-skip-btn');
+  const enterCueEl = document.getElementById('intro-enter-cue');
   const recalibrateBtn = document.getElementById('btn-recalibrate-optics');
+  const coverSheet = document.getElementById('sections-cover-sheet');
+
+  // =========================================================================
+  // 1. SINGLE SHARED LENIS INSTANCE + GSAP CLOCK
+  // =========================================================================
+  const hasGSAP = typeof gsap !== 'undefined';
+  const hasScrollTrigger = typeof ScrollTrigger !== 'undefined';
+  if (hasGSAP && hasScrollTrigger) {
+    gsap.registerPlugin(ScrollTrigger);
+  }
+
+  let lenis = window.__lenis || null;
+  if (!lenis && typeof Lenis !== 'undefined') {
+    lenis = new Lenis({
+      duration: 1.1,
+      smoothWheel: true
+    });
+    window.__lenis = lenis;
+
+    if (hasGSAP && hasScrollTrigger) {
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add((time) => {
+        lenis.raf(time * 1000);
+      });
+      gsap.ticker.lagSmoothing(0);
+    } else {
+      function fallbackRaf(time) {
+        lenis.raf(time);
+        requestAnimationFrame(fallbackRaf);
+      }
+      requestAnimationFrame(fallbackRaf);
+    }
+  }
 
   if (!introEl) {
     document.body.classList.add('exposed', 'site-entered');
+    lenis?.start();
     if (typeof onComplete === 'function') onComplete();
     return;
   }
 
   const urlParams = new URLSearchParams(window.location.search);
-  const skipRequested = urlParams.get('skipIntro') === 'true' || urlParams.get('skip') === '1';
+  const skipRequested =
+    urlParams.get('skipIntro') === '1' ||
+    urlParams.get('skipIntro') === 'true' ||
+    urlParams.get('skip') === '1';
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Reduced motion or explicit URL skip (?skipIntro=1) bypasses intro
-  if (skipRequested || prefersReducedMotion) {
+  const leaderOverlay = document.getElementById('intro-leader-overlay');
+  const leaderSweepRing = document.getElementById('leader-sweep-ring');
+  const leaderCountEl = document.getElementById('intro-leader-count');
+  const timecodeEl = document.getElementById('intro-hud-timecode');
+  const telemetryEl = document.getElementById('intro-hud-telemetry');
+  const topMatte = introEl.querySelector('.intro-letterbox-top');
+  const bottomMatte = introEl.querySelector('.intro-letterbox-bottom');
+  const titleFrame = document.getElementById('intro-title-frame');
+  const nameWrap = document.getElementById('intro-name-wrap');
+  const titleName = document.getElementById('intro-title-name');
+  const chars = introEl.querySelectorAll('.intro-char');
+  const roleLine = introEl.querySelector('.intro-role-line');
+  const reticle = introEl.querySelector('.intro-focus-reticle');
+  const bloom = introEl.querySelector('.intro-lens-bloom');
+  const transparentGlow = introEl.querySelector('.intro-transparent-glow');
+  const bgStage = introEl.querySelector('.intro-bg-stage');
+  const canvas3D = document.getElementById('intro-3d-canvas');
+
+  // Initialize Three.js Intro Engine (WebGL2 -> WebGL1 -> Static SVG Fallback)
+  const intro3D = initIntro3D({
+    onLowFps: () => {
+      intro3D?.setSoftRack(false);
+    }
+  });
+
+  let introTimeline = null;
+  let handoffTrigger = null;
+  let manuallyDismissed = false;
+  let timelineCompleted = false;
+  let isDismissing = false;
+
+  // Parallax cursor state for settled waiting phase
+  let targetX = 0;
+  let targetY = 0;
+  let currentX = 0;
+  let currentY = 0;
+  let rafParallaxId = null;
+
+  // Optional crisp 1kHz leader countdown beep (silent if AudioContext not yet unlocked)
+  let sharedBeepCtx = null;
+  function playLeaderBeep(freq = 920) {
+    if (localStorage.getItem('silver_audio_enabled') === 'false') return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!sharedBeepCtx) sharedBeepCtx = new AudioCtx();
+      if (sharedBeepCtx.state === 'suspended') return;
+      const t = sharedBeepCtx.currentTime;
+      const osc = sharedBeepCtx.createOscillator();
+      const gain = sharedBeepCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.035, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
+      osc.connect(gain);
+      gain.connect(sharedBeepCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.06);
+    } catch (_) {}
+  }
+
+  function playSynthesizedClap() {
+    if (typeof window.__playClapperSound === 'function') {
+      window.__playClapperSound('in');
+      return;
+    }
+    if (localStorage.getItem('silver_audio_enabled') === 'false') return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!sharedBeepCtx) sharedBeepCtx = new AudioCtx();
+      if (sharedBeepCtx.state === 'suspended') return;
+      const t = sharedBeepCtx.currentTime;
+      const osc = sharedBeepCtx.createOscillator();
+      const gain = sharedBeepCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(480, t);
+      osc.frequency.exponentialRampToValueAtTime(120, t + 0.05);
+      gain.gain.setValueAtTime(0.07, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+      osc.connect(gain);
+      gain.connect(sharedBeepCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.065);
+    } catch (_) {}
+  }
+
+  // =========================================================================
+  // 2. FAST-PATH: ?skipIntro=1
+  // =========================================================================
+  if (skipRequested) {
     introEl.style.display = 'none';
     introEl.setAttribute('aria-hidden', 'true');
+    intro3D?.disposeSlate();
+    intro3D?.pause();
     document.body.classList.add('exposed', 'site-entered');
+    lenis?.start();
     if (typeof onComplete === 'function') onComplete();
     setupReplayTrigger();
     return;
   }
 
-  let isDismissing = false;
-  let rafParallaxId = null;
-  let targetX = 0;
-  let targetY = 0;
-  let currentX = 0;
-  let currentY = 0;
-
-  const bgStage = introEl.querySelector('.intro-bg-stage');
-  const titleFrame = document.getElementById('intro-title-frame');
-  const bloom = introEl.querySelector('.intro-lens-bloom');
-  const transparentGlow = introEl.querySelector('.intro-transparent-glow');
-  const reticle = introEl.querySelector('.intro-focus-reticle');
-  const timecodeEl = document.getElementById('intro-hud-timecode');
-  const telemetryEl = document.getElementById('intro-hud-telemetry');
-  const canvas3D = introEl.querySelector('.intro-3d-canvas');
-
-  // Initialize Rotating 3D Optical Aperture Gyroscope behind name
-  const intro3D = initIntro3D();
-
-  // 24 FPS Rolling Timecode (Cinematic Precision)
-  let tcSeconds = 1;
-  let tcFrames = 0;
-  let timecodeTimer = null;
-  function startTimecode() {
-    if (timecodeTimer) clearInterval(timecodeTimer);
-    timecodeTimer = setInterval(() => {
-      if (isDismissing || introEl.style.display === 'none') {
-        clearInterval(timecodeTimer);
-        return;
-      }
-      tcFrames++;
-      if (tcFrames >= 24) {
-        tcFrames = 0;
-        tcSeconds++;
-      }
-      if (timecodeEl) {
-        const ss = String(tcSeconds).padStart(2, '0');
-        const ff = String(tcFrames).padStart(2, '0');
-        timecodeEl.textContent = `00:00:${ss}:${ff}`;
-      }
-    }, 1000 / 24);
-  }
-  if (!prefersReducedMotion) {
-    startTimecode();
+  // =========================================================================
+  // 3. REDUCED MOTION PATH: Final static frame only (no dolly or iris motion)
+  // =========================================================================
+  function applyFinalStaticIntroState() {
+    if (leaderOverlay) leaderOverlay.style.display = 'none';
+    if (timecodeEl) timecodeEl.textContent = '00:00:05:00';
+    if (topMatte) topMatte.style.transform = 'translateY(0)';
+    if (bottomMatte) bottomMatte.style.transform = 'translateY(0)';
+    chars.forEach((c) => {
+      c.style.opacity = '1';
+      c.style.filter = 'none';
+      c.style.transform = 'none';
+    });
+    if (roleLine) roleLine.style.opacity = '1';
+    if (reticle) reticle.style.opacity = '0.85';
+    if (enterCueEl) enterCueEl.style.opacity = '0.85';
+    intro3D?.setFinalStaticFrame();
   }
 
-  // Silky smooth rAF lerp parallax (zero layout thrashing, capped at display refresh rate)
+  if (prefersReducedMotion) {
+    applyFinalStaticIntroState();
+    lenis?.start();
+    bindInteractiveEntry();
+    setupReplayTrigger();
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 12 && introEl.style.display !== 'none') {
+        document.body.classList.add('exposed', 'site-entered');
+        introEl.style.display = 'none';
+        introEl.setAttribute('aria-hidden', 'true');
+        if (typeof onComplete === 'function') onComplete();
+      }
+    }, { passive: true });
+    return;
+  }
+
+  // =========================================================================
+  // 4. MASTER 7-SECOND GSAP INTRO TIMELINE (Desktop Choreography)
+  // =========================================================================
+  const matteEase = createCubicBezierEase(0.2, 0.7, 0.2, 1);
+
+  function buildAndPlayTimeline() {
+    if (introTimeline) {
+      introTimeline.kill();
+      introTimeline = null;
+    }
+
+    timelineCompleted = false;
+    manuallyDismissed = false;
+    isDismissing = false;
+
+    // Lock scrolling while intro timeline controls timing
+    lenis?.stop();
+
+    intro3D?.ensureSlate();
+    intro3D?.resume();
+    intro3D?.setOpenAmount(0.0);
+    intro3D?.setBreatheAmplitude(0.0);
+    intro3D?.setDolly(10.8);
+    intro3D?.setLightLeak(-6.0, 0.0);
+    intro3D?.setSoftRack(false);
+
+    const tlState = {
+      timecodeFrame: 0,
+      leaderSweep: 553,
+      slateOpacity: 0,
+      slateArmAngle: 0.46,
+      slateScale: 0.92,
+      openAmount: 0,
+      dollyDistance: 10.8,
+      lightLeakX: -6.0,
+      lightLeakOpacity: 0
+    };
+
+    if (!hasGSAP) {
+      applyFinalStaticIntroState();
+      timelineCompleted = true;
+      lenis?.start();
+      return;
+    }
+
+    // Reset DOM properties before timeline starts
+    gsap.set(introEl, { opacity: 1, display: 'flex', pointerEvents: 'auto' });
+    gsap.set([topMatte, bottomMatte], { yPercent: (i) => (i === 0 ? -100 : 100) });
+    gsap.set(chars, { opacity: 0, scale: 0.86, filter: 'blur(36px) brightness(1.8)' });
+    gsap.set([roleLine, enterCueEl, reticle], { opacity: 0 });
+    gsap.set(nameWrap, { scale: 1, filter: 'none', opacity: 1 });
+    if (leaderOverlay) {
+      leaderOverlay.style.display = 'flex';
+      gsap.set(leaderOverlay, { opacity: 1, scale: 1 });
+    }
+    if (leaderCountEl) leaderCountEl.textContent = '3';
+    if (leaderSweepRing) leaderSweepRing.setAttribute('stroke-dashoffset', '553');
+    if (timecodeEl) timecodeEl.textContent = '00:00:00:00';
+
+    let lastLeaderDigit = '3';
+
+    introTimeline = gsap.timeline({
+      onComplete: () => {
+        timelineCompleted = true;
+        intro3D?.disposeSlate();
+        intro3D?.setBreatheAmplitude(0.032);
+        lenis?.start();
+      }
+    });
+
+    // 0.0s - 5.0s: 24fps Stepped Timecode HUD (steps(120))
+    introTimeline.to(tlState, {
+      timecodeFrame: 120,
+      duration: 5.0,
+      ease: 'steps(120)',
+      onUpdate: () => {
+        if (timecodeEl) {
+          timecodeEl.textContent = formatTimecodeFrames(tlState.timecodeFrame);
+        }
+      }
+    }, 0.0);
+
+    // 0.0s - 1.2s: Film Leader Countdown (3 - 2 - 1 over circular wipe)
+    introTimeline.to(tlState, {
+      leaderSweep: 0,
+      duration: 1.15,
+      ease: 'none',
+      onStart: () => {
+        lastLeaderDigit = '3';
+        if (leaderCountEl) leaderCountEl.textContent = '3';
+        playLeaderBeep(880);
+      },
+      onUpdate: () => {
+        if (leaderSweepRing) {
+          leaderSweepRing.setAttribute('stroke-dashoffset', tlState.leaderSweep.toFixed(1));
+        }
+        const progress = 1 - tlState.leaderSweep / 553;
+        const digit = progress < 0.34 ? '3' : progress < 0.68 ? '2' : '1';
+        if (digit !== lastLeaderDigit) {
+          lastLeaderDigit = digit;
+          if (leaderCountEl) leaderCountEl.textContent = digit;
+          playLeaderBeep(digit === '1' ? 1120 : 940);
+        }
+      }
+    }, 0.0);
+
+    if (leaderOverlay) {
+      introTimeline.to(leaderOverlay, {
+        opacity: 0,
+        scale: 1.06,
+        duration: 0.25,
+        ease: 'power2.out',
+        onComplete: () => {
+          leaderOverlay.style.display = 'none';
+        }
+      }, 1.08);
+    }
+
+    // 1.2s - 2.2s: Three.js Clapboard Slate Hinges Shut
+    introTimeline.to(tlState, {
+      slateOpacity: 1,
+      slateScale: 1.0,
+      duration: 0.28,
+      ease: 'power2.out',
+      onUpdate: () => {
+        intro3D?.setSlateState({
+          opacity: tlState.slateOpacity,
+          armAngle: tlState.slateArmAngle,
+          scale: tlState.slateScale,
+          visible: true
+        });
+      }
+    }, 1.2);
+
+    introTimeline.to(tlState, {
+      slateArmAngle: 0,
+      duration: 0.14,
+      ease: 'power4.in',
+      onUpdate: () => {
+        intro3D?.setSlateState({
+          opacity: tlState.slateOpacity,
+          armAngle: tlState.slateArmAngle,
+          scale: tlState.slateScale,
+          visible: true
+        });
+      },
+      onComplete: () => {
+        playSynthesizedClap();
+      }
+    }, 1.62);
+
+    introTimeline.to(tlState, {
+      slateOpacity: 0,
+      slateScale: 0.94,
+      duration: 0.32,
+      ease: 'power2.in',
+      onUpdate: () => {
+        intro3D?.setSlateState({
+          opacity: tlState.slateOpacity,
+          armAngle: tlState.slateArmAngle,
+          scale: tlState.slateScale,
+          visible: tlState.slateOpacity > 0.01
+        });
+      }
+    }, 1.88);
+
+    // 1.8s - 2.8s: Iris Open (Single openAmount 0 -> 0.84) + Light-Leak Sweep
+    introTimeline.to(tlState, {
+      openAmount: 0.84,
+      duration: 1.0,
+      ease: 'power2.inOut',
+      onUpdate: () => {
+        intro3D?.setOpenAmount(tlState.openAmount);
+      }
+    }, 1.8);
+
+    introTimeline.to(tlState, {
+      lightLeakX: 6.2,
+      duration: 1.1,
+      ease: 'power1.inOut',
+      onUpdate: () => {
+        const arc = Math.sin(((tlState.lightLeakX + 6.0) / 12.2) * Math.PI);
+        intro3D?.setLightLeak(tlState.lightLeakX, Math.max(0, arc * 0.95));
+      },
+      onComplete: () => {
+        intro3D?.setLightLeak(6.2, 0);
+      }
+    }, 1.8);
+
+    // 2.0s - 2.8s: 2.39:1 Anamorphic Letterbox Mattes (cubic-bezier(0.2, 0.7, 0.2, 1))
+    introTimeline.to([topMatte, bottomMatte], {
+      yPercent: 0,
+      duration: 0.8,
+      ease: matteEase
+    }, 2.0);
+
+    // 2.5s - 4.5s: Rack Focus onto Foreground Name (Staggered Glyphs from blur(36px) to sharp)
+    introTimeline.call(() => {
+      intro3D?.setSoftRack(true);
+    }, null, 2.5);
+
+    introTimeline.to(chars, {
+      opacity: 1,
+      scale: 1,
+      filter: 'blur(0px) brightness(1)',
+      duration: 1.45,
+      stagger: 0.065,
+      ease: 'power3.out'
+    }, 2.5);
+
+    if (roleLine) {
+      introTimeline.to(roleLine, {
+        opacity: 1,
+        y: 0,
+        duration: 0.8,
+        ease: 'power2.out'
+      }, 3.7);
+    }
+
+    // 3.0s - 5.0s: Hitchcock Dolly Zoom (counter-animates Z position & FOV)
+    introTimeline.to(tlState, {
+      dollyDistance: 6.2,
+      duration: 2.0,
+      ease: 'power2.inOut',
+      onUpdate: () => {
+        intro3D?.setDolly(tlState.dollyDistance);
+      }
+    }, 3.0);
+
+    // 4.8s - 5.5s: Viewfinder Focus Reticle Lock
+    if (reticle) {
+      introTimeline.fromTo(reticle,
+        { opacity: 0, scale: 1.14 },
+        { opacity: 0.85, scale: 1.0, duration: 0.65, ease: 'power3.out' },
+        4.75
+      );
+    }
+
+    // 5.0s - 7.0s: Lock and Cue ([ ROLL WHEEL ↓ ] appears & timeline finishes at 7.0s)
+    if (enterCueEl) {
+      introTimeline.fromTo(enterCueEl,
+        { opacity: 0, y: 8 },
+        { opacity: 0.85, y: 0, duration: 0.85, ease: 'power2.out' },
+        5.0
+      );
+    }
+
+    // Hold final locked frame until 7.0s mark before unlocking Lenis
+    introTimeline.to({}, { duration: 1.15 }, 5.85);
+  }
+
+  // =========================================================================
+  // 5. INTERACTIVE CURSOR PARALLAX DURING SETTLED INTRO VIEW
+  // =========================================================================
   function renderParallax() {
-    if (isDismissing || introEl.style.display === 'none' || prefersReducedMotion) return;
+    if (isDismissing || introEl.style.display === 'none') return;
     currentX += (targetX - currentX) * 0.08;
     currentY += (targetY - currentY) * 0.08;
 
@@ -105,18 +500,13 @@ export function initLoader(onComplete) {
     if (reticle) {
       reticle.style.transform = `translate3d(${currentX * 8}px, ${currentY * 6}px, 0)`;
     }
-    if (intro3D) {
-      intro3D.setTilt(currentX, currentY);
-    }
+    intro3D?.setTilt(currentX, currentY);
 
-    rafParallaxId = requestAnimationFrame(renderParallax);
-  }
-  if (!prefersReducedMotion) {
     rafParallaxId = requestAnimationFrame(renderParallax);
   }
 
   function onIntroMouseMove(e) {
-    if (isDismissing || introEl.style.display === 'none' || prefersReducedMotion) return;
+    if (isDismissing || introEl.style.display === 'none') return;
     const { innerWidth: w, innerHeight: h } = window;
     const nx = (e.clientX / w - 0.5) * 2;
     const ny = (e.clientY / h - 0.5) * 2;
@@ -127,29 +517,29 @@ export function initLoader(onComplete) {
       telemetryEl.textContent = `TILT: ${(-ny * 6).toFixed(1)}° • PAN: ${(nx * 8).toFixed(1)}°`;
     }
   }
-  window.addEventListener('mousemove', onIntroMouseMove, { passive: true });
 
-  function enterSite() {
+  // =========================================================================
+  // 6. CLICK / SKIP ENTRY TRANSITION (Lands Cleanly on Sticky #hero)
+  // =========================================================================
+  function dismissIntroToHero() {
     if (isDismissing) return;
     isDismissing = true;
+    manuallyDismissed = true;
+
+    if (introTimeline) {
+      introTimeline.kill();
+      introTimeline = null;
+    }
+    intro3D?.disposeSlate();
+    intro3D?.setSoftRack(false);
+    intro3D?.pause();
 
     if (rafParallaxId) {
       cancelAnimationFrame(rafParallaxId);
       rafParallaxId = null;
     }
-    if (timecodeTimer) {
-      clearInterval(timecodeTimer);
-      timecodeTimer = null;
-    }
 
-    // Clean up input listeners immediately
-    window.removeEventListener('mousemove', onIntroMouseMove);
-    window.removeEventListener('wheel', onIntroWheel);
-    window.removeEventListener('touchstart', onTouchStart);
-    window.removeEventListener('touchmove', onTouchMove);
-    window.removeEventListener('keydown', onKeyDown);
-
-    // Clear inline transforms so GPU CSS transitions cleanly take over for zoom-in blur-out
+    if (leaderOverlay) leaderOverlay.style.display = 'none';
     if (titleFrame) titleFrame.style.transform = '';
     if (bgStage) bgStage.style.transform = '';
     if (bloom) bloom.style.transform = '';
@@ -157,145 +547,160 @@ export function initLoader(onComplete) {
     if (reticle) reticle.style.transform = '';
     if (canvas3D) canvas3D.style.transform = '';
 
-    // Pause 3D model during site entry
-    intro3D?.pause();
-
-    // Trigger subtle acoustic camera shutter release
     window.__playShutterSound?.();
 
-    // 1. Activate home page hero so it pulls focus and reveals smoothly
     document.body.classList.add('exposed', 'site-entered');
-
-    // 2. Trigger zoom-in blur-out entry transition
     introEl.classList.add('intro-dismissing', 'intro-flowing');
+    lenis?.start();
 
-    // 3. Complete handoff at 850ms (matches 0.85s cubic-bezier CSS duration)
     setTimeout(() => {
       introEl.style.display = 'none';
       introEl.setAttribute('aria-hidden', 'true');
       introEl.classList.remove('intro-dismissing', 'intro-flowing');
       if (typeof onComplete === 'function') onComplete();
-      setupReplayTrigger();
     }, 850);
   }
 
-  // Scroll down detection: Mouse wheel (any scroll down immediately triggers zoom-in entry)
-  function onIntroWheel(e) {
-    if (isDismissing || introEl.style.display === 'none') return;
-    if (e.deltaY > 0) {
-      enterSite();
-    }
-  }
-  window.addEventListener('wheel', onIntroWheel, { passive: true });
+  // =========================================================================
+  // 7. SCROLLTRIGGER HANDOFF ACROSS FIRST VIEWPORT HEIGHT (NO GSAP PIN!)
+  // Drives openAmount, name focus blur & dolly distance smoothly with scrub: true
+  // =========================================================================
+  function setupScrollHandoff() {
+    if (!hasGSAP || !hasScrollTrigger || !coverSheet || prefersReducedMotion) return;
+    if (handoffTrigger) handoffTrigger.kill();
 
-  // Touch drag detection: Swiping up = scrolling down
-  let touchStartY = 0;
-  function onTouchStart(e) {
-    if (e.touches && e.touches[0]) {
-      touchStartY = e.touches[0].clientY;
-    }
-  }
-  function onTouchMove(e) {
-    if (isDismissing || introEl.style.display === 'none') return;
-    if (e.touches && e.touches[0]) {
-      const diff = touchStartY - e.touches[0].clientY;
-      if (diff > 12) {
-        enterSite();
+    handoffTrigger = ScrollTrigger.create({
+      trigger: coverSheet,
+      start: 'top bottom',
+      end: 'top top',
+      scrub: true,
+      onUpdate: (self) => {
+        if (manuallyDismissed) {
+          if (self.progress >= 0.99) {
+            intro3D?.pause();
+          }
+          return;
+        }
+
+        const p = self.progress;
+
+        // Protect active 0.0s - 7.0s intro timeline when sitting at scrollY = 0
+        if (p <= 0.005) {
+          if (timelineCompleted && !isDismissing) {
+            document.body.classList.remove('exposed', 'site-entered');
+            introEl.style.opacity = '1';
+            introEl.style.visibility = 'visible';
+            introEl.style.pointerEvents = 'auto';
+            if (nameWrap) {
+              nameWrap.style.filter = 'none';
+              nameWrap.style.opacity = '1';
+              nameWrap.style.transform = 'scale(1)';
+            }
+            if (topMatte) topMatte.style.transform = 'translateY(0)';
+            if (bottomMatte) bottomMatte.style.transform = 'translateY(0)';
+            intro3D?.setOpenAmount(0.84);
+            intro3D?.setDolly(6.2);
+            intro3D?.resume();
+          }
+          return;
+        }
+
+        // Scroll seamlessly dissolves settled intro into #hero across the first viewport height
+        document.body.classList.add('exposed', 'site-entered');
+        if (introTimeline && !timelineCompleted) {
+          timelineCompleted = true;
+          introTimeline.progress(1);
+        }
+
+        // Scrub 3D aperture openAmount (0.84 -> 1.0) & dolly forward (6.2 -> 3.6)
+        intro3D?.setOpenAmount(0.84 + p * 0.16);
+        intro3D?.setDolly(6.2 - p * 2.6);
+
+        // Scrub foreground name blur & scale blend out
+        const blurPx = p * 32;
+        const nameOpacity = Math.max(0, 1 - p * 2.1);
+        if (nameWrap) {
+          nameWrap.style.filter = p > 0.01 ? `blur(${blurPx.toFixed(1)}px)` : 'none';
+          nameWrap.style.opacity = String(nameOpacity);
+          nameWrap.style.transform = `scale(${(1 + p * 1.35).toFixed(3)})`;
+        }
+
+        // Scrub mattes & intro container fade so #hero reveals cleanly beneath cover sheet
+        const introFade = Math.max(0, 1 - p * 2.3);
+        if (topMatte) topMatte.style.transform = `translateY(${(-p * 180).toFixed(1)}%)`;
+        if (bottomMatte) bottomMatte.style.transform = `translateY(${(p * 180).toFixed(1)}%)`;
+        introEl.style.opacity = String(introFade);
+        introEl.style.pointerEvents = p > 0.02 ? 'none' : 'auto';
+        introEl.style.visibility = introFade <= 0.01 ? 'hidden' : 'visible';
+
+        // Pause 3D render loop when cover sheet completely hides the canvas
+        if (p >= 0.99 || introFade <= 0.01) {
+          intro3D?.pause();
+        } else {
+          intro3D?.resume();
+        }
       }
-    }
-  }
-  window.addEventListener('touchstart', onTouchStart, { passive: true });
-  window.addEventListener('touchmove', onTouchMove, { passive: true });
-
-  // Interactive triggers: click anywhere on intro
-  introEl.addEventListener('click', () => {
-    enterSite();
-  });
-
-  // Skip Intro button
-  if (skipBtn) {
-    skipBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      enterSite();
     });
   }
 
-  // Keyboard navigation: Enter, Space, ArrowDown, PageDown
-  function onKeyDown(e) {
-    if (introEl.style.display === 'none' || isDismissing) return;
-    if (e.key === 'Enter' || e.key === ' ' || e.code === 'Space' || e.key === 'ArrowDown' || e.key === 'PageDown') {
-      e.preventDefault();
-      enterSite();
+  function bindInteractiveEntry() {
+    window.addEventListener('mousemove', onIntroMouseMove, { passive: true });
+    if (!prefersReducedMotion) {
+      rafParallaxId = requestAnimationFrame(renderParallax);
     }
-  }
-  window.addEventListener('keydown', onKeyDown);
 
+    introEl.addEventListener('click', () => {
+      dismissIntroToHero();
+    });
+
+    if (skipBtn) {
+      skipBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dismissIntroToHero();
+      });
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (introEl.style.display === 'none' || introEl.style.visibility === 'hidden' || isDismissing) return;
+      if (e.key === 'Enter' || e.key === ' ' || e.code === 'Space' || e.key === 'ArrowDown' || e.key === 'PageDown') {
+        e.preventDefault();
+        dismissIntroToHero();
+      }
+    });
+  }
+
+  // =========================================================================
+  // 8. REPLAY TRIGGER ("• REPLAY INTRO" on #hero)
+  // =========================================================================
   function setupReplayTrigger() {
-    window.__replayCinematicShot = function() {
+    window.__replayCinematicShot = function () {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      lenis?.scrollTo(0, { immediate: true });
       document.body.classList.remove('exposed', 'site-entered');
+
       introEl.style.display = 'flex';
+      introEl.style.visibility = 'visible';
+      introEl.style.opacity = '1';
+      introEl.style.pointerEvents = 'auto';
       introEl.removeAttribute('aria-hidden');
       introEl.classList.remove('intro-flowing', 'intro-dismissing');
-      isDismissing = false;
+
       targetX = 0;
       targetY = 0;
       currentX = 0;
       currentY = 0;
 
-      const titleFrame = document.getElementById('intro-title-frame');
-      const bgStage = introEl.querySelector('.intro-bg-stage');
-      const bloom = introEl.querySelector('.intro-lens-bloom');
-      const transparentGlow = introEl.querySelector('.intro-transparent-glow');
-      const reticle = introEl.querySelector('.intro-focus-reticle');
-
-      if (titleFrame) titleFrame.style.transform = '';
-      if (bgStage) bgStage.style.transform = '';
-      if (bloom) bloom.style.transform = '';
-      if (transparentGlow) transparentGlow.style.transform = '';
-      if (reticle) reticle.style.transform = '';
-      if (canvas3D) {
-        canvas3D.style.transform = '';
-        canvas3D.style.animation = 'none';
-        void canvas3D.offsetWidth;
-        canvas3D.style.animation = '';
-      }
-      intro3D?.resume();
-
-      // Restart timecode
-      tcSeconds = 1;
-      tcFrames = 0;
-      if (!prefersReducedMotion) {
-        startTimecode();
+      if (prefersReducedMotion) {
+        applyFinalStaticIntroState();
+        lenis?.start();
+        return;
       }
 
-      // Re-trigger CSS animations on characters and title
-      const titleName = document.getElementById('intro-title-name');
-      if (titleName) {
-        titleName.style.animation = 'none';
-        if (bloom) bloom.style.animation = 'none';
-        if (transparentGlow) transparentGlow.style.animation = 'none';
-        if (reticle) reticle.style.animation = 'none';
-        const chars = titleName.querySelectorAll('.intro-char');
-        chars.forEach(c => c.style.animation = 'none');
-
-        void titleName.offsetWidth;
-
-        titleName.style.animation = '';
-        if (bloom) bloom.style.animation = '';
-        if (transparentGlow) transparentGlow.style.animation = '';
-        if (reticle) reticle.style.animation = '';
-        chars.forEach(c => c.style.animation = '');
-      }
-
-      if (!prefersReducedMotion && !rafParallaxId) {
+      if (!rafParallaxId) {
         rafParallaxId = requestAnimationFrame(renderParallax);
       }
 
-      window.addEventListener('mousemove', onIntroMouseMove, { passive: true });
-      window.addEventListener('wheel', onIntroWheel, { passive: true });
-      window.addEventListener('touchstart', onTouchStart, { passive: true });
-      window.addEventListener('touchmove', onTouchMove, { passive: true });
-      window.addEventListener('keydown', onKeyDown);
+      buildAndPlayTimeline();
     };
 
     if (recalibrateBtn) {
@@ -305,4 +710,10 @@ export function initLoader(onComplete) {
       };
     }
   }
+
+  // Boot standard sequence
+  buildAndPlayTimeline();
+  setupScrollHandoff();
+  bindInteractiveEntry();
+  setupReplayTrigger();
 }
