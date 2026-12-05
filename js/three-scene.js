@@ -29,7 +29,7 @@ export function initThreeScene() {
     powerPreference: 'high-performance'
   });
   renderer.setSize(width, height);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.1;
 
@@ -194,7 +194,8 @@ export function initThreeScene() {
 
   function animate(now) {
     requestAnimationFrame(animate);
-    if (!isVisible) return;
+    if (document.hidden || !isVisible) return;
+    if (!document.body.classList.contains('site-entered')) return;
     if (coverSheet && coverSheet.getBoundingClientRect().top <= -2) return;
 
     const delta = (now - lastTime) * 0.001;

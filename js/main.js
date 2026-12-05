@@ -95,41 +95,53 @@ function initThemeToggle() {
 }
 
 /**
- * Procedural 35mm Analog Film Grain Overlay
+ * Procedural 35mm Analog Film Grain Overlay (Zero per-frame pixel allocation / 60fps safe)
  */
 function initFilmGrain() {
   const canvas = document.getElementById('film-grain-canvas');
   if (!canvas) return;
 
   const ctx = canvas.getContext('2d');
-  let width, height;
+  if (!ctx) return;
 
+  // Bake ONE small repeatable noise tile once at startup (eliminates 500k Math.random() calls/frame)
+  const tileSize = 160;
+  const tileCanvas = document.createElement('canvas');
+  tileCanvas.width = tileSize;
+  tileCanvas.height = tileSize;
+  const tileCtx = tileCanvas.getContext('2d');
+  const tileData = tileCtx.createImageData(tileSize, tileSize);
+  const buf = new Uint32Array(tileData.data.buffer);
+  for (let i = 0; i < buf.length; i++) {
+    if (Math.random() < 0.25) {
+      const shade = Math.floor(Math.random() * 85) + 165;
+      buf[i] = (255 << 24) | (shade << 16) | (shade << 8) | shade;
+    }
+  }
+  tileCtx.putImageData(tileData, 0, 0);
+  const pattern = ctx.createPattern(tileCanvas, 'repeat');
+
+  let width = 0;
+  let height = 0;
   function resize() {
-    width = canvas.width = window.innerWidth / 2;
-    height = canvas.height = window.innerHeight / 2;
+    width = canvas.width = Math.min(window.innerWidth, 1280);
+    height = canvas.height = Math.min(window.innerHeight, 720);
   }
   resize();
   window.addEventListener('resize', resize, { passive: true });
 
-  let frameCount = 0;
-  function renderGrain() {
-    frameCount++;
-    if (frameCount % 3 === 0) {
-      const imgData = ctx.createImageData(width, height);
-      const buffer = new Uint32Array(imgData.data.buffer);
-      const len = buffer.length;
-
-      for (let i = 0; i < len; i++) {
-        if (Math.random() < 0.28) {
-          const shade = Math.floor(Math.random() * 90) + 160;
-          buffer[i] = (255 << 24) | (shade << 16) | (shade << 8) | shade;
-        }
-      }
-      ctx.putImageData(imgData, 0, 0);
-    }
-    requestAnimationFrame(renderGrain);
-  }
-  requestAnimationFrame(renderGrain);
+  // Step grain offset gently at 12fps ONLY when site is entered & tab is visible
+  setInterval(() => {
+    if (document.hidden || !document.body.classList.contains('site-entered') || !pattern) return;
+    const ox = Math.floor(Math.random() * tileSize);
+    const oy = Math.floor(Math.random() * tileSize);
+    ctx.clearRect(0, 0, width, height);
+    ctx.save();
+    ctx.translate(-ox, -oy);
+    ctx.fillStyle = pattern;
+    ctx.fillRect(ox, oy, width + tileSize, height + tileSize);
+    ctx.restore();
+  }, 85);
 }
 
 /**

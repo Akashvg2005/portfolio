@@ -274,7 +274,7 @@ export function initLoader(onComplete) {
     // Reset DOM properties before timeline starts
     gsap.set(introEl, { opacity: 1, display: 'flex', pointerEvents: 'auto' });
     gsap.set([topMatte, bottomMatte], { yPercent: (i) => (i === 0 ? -100 : 100) });
-    gsap.set(chars, { opacity: 0, scale: 0.86, filter: 'blur(36px) brightness(1.8)' });
+    gsap.set(chars, { opacity: 0, scale: 0.88, filter: 'blur(16px)' });
     gsap.set([roleLine, enterCueEl, reticle], { opacity: 0 });
     gsap.set(nameWrap, { scale: 1, filter: 'none', opacity: 1 });
     if (leaderOverlay) {
@@ -422,17 +422,20 @@ export function initLoader(onComplete) {
       ease: matteEase
     }, 2.0);
 
-    // 2.5s - 4.5s: Rack Focus onto Foreground Name (Staggered Glyphs from blur(36px) to sharp)
+    // 2.5s - 4.5s: Rack Focus onto Foreground Name (Staggered Glyphs from blur(16px) to sharp)
     introTimeline.call(() => {
       intro3D?.setSoftRack(true);
     }, null, 2.5);
+    introTimeline.call(() => {
+      intro3D?.setSoftRack(false);
+    }, null, 4.6);
 
     introTimeline.to(chars, {
       opacity: 1,
       scale: 1,
-      filter: 'blur(0px) brightness(1)',
-      duration: 1.45,
-      stagger: 0.065,
+      filter: 'blur(0px)',
+      duration: 1.4,
+      stagger: 0.06,
       ease: 'power3.out'
     }, 2.5);
 
@@ -478,29 +481,31 @@ export function initLoader(onComplete) {
   }
 
   // =========================================================================
-  // 5. INTERACTIVE CURSOR PARALLAX DURING SETTLED INTRO VIEW
+  // 5. DEMAND-DRIVEN CURSOR PARALLAX DURING SETTLED INTRO VIEW (Idles at rest)
   // =========================================================================
   function renderParallax() {
-    if (isDismissing || introEl.style.display === 'none') return;
-    currentX += (targetX - currentX) * 0.08;
-    currentY += (targetY - currentY) * 0.08;
+    if (isDismissing || introEl.style.display === 'none') {
+      rafParallaxId = null;
+      return;
+    }
+
+    const dx = targetX - currentX;
+    const dy = targetY - currentY;
+    currentX += dx * 0.1;
+    currentY += dy * 0.1;
 
     if (bgStage) {
-      bgStage.style.transform = `translate3d(${-currentX * 10}px, ${-currentY * 10}px, 0)`;
+      bgStage.style.transform = `translate3d(${-currentX * 8}px, ${-currentY * 8}px, 0)`;
     }
     if (titleFrame) {
       titleFrame.style.transform = `perspective(1000px) rotateX(${-currentY * 3}deg) rotateY(${currentX * 4}deg) translate3d(${currentX * 6}px, ${currentY * 4}px, 0)`;
     }
-    if (bloom) {
-      bloom.style.transform = `translate(-50%, -50%) translateZ(-15px) translate3d(${currentX * 12}px, ${currentY * 8}px, 0)`;
-    }
-    if (transparentGlow) {
-      transparentGlow.style.transform = `translate(-50%, -50%) translateZ(6px) translate3d(${currentX * 8}px, ${currentY * 5}px, 0)`;
-    }
-    if (reticle) {
-      reticle.style.transform = `translate3d(${currentX * 8}px, ${currentY * 6}px, 0)`;
-    }
     intro3D?.setTilt(currentX, currentY);
+
+    if (Math.abs(dx) < 0.002 && Math.abs(dy) < 0.002) {
+      rafParallaxId = null;
+      return;
+    }
 
     rafParallaxId = requestAnimationFrame(renderParallax);
   }
@@ -515,6 +520,10 @@ export function initLoader(onComplete) {
 
     if (telemetryEl) {
       telemetryEl.textContent = `TILT: ${(-ny * 6).toFixed(1)}° • PAN: ${(nx * 8).toFixed(1)}°`;
+    }
+
+    if (!rafParallaxId) {
+      rafParallaxId = requestAnimationFrame(renderParallax);
     }
   }
 

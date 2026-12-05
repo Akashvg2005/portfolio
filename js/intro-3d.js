@@ -47,7 +47,7 @@ export function initIntro3D(options = {}) {
 
   let width = canvas.clientWidth || window.innerWidth;
   let height = canvas.clientHeight || window.innerHeight;
-  let maxPixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+  let maxPixelRatio = Math.min(window.devicePixelRatio || 1, 1.25);
   let lowQualityMode = false;
 
   let renderer;
@@ -154,7 +154,7 @@ export function initIntro3D(options = {}) {
   const outerGroup = new THREE.Group();
   apertureAssembly.add(outerGroup);
 
-  const outerBezelGeo = new THREE.TorusGeometry(2.85, 0.06, 20, 72);
+  const outerBezelGeo = new THREE.TorusGeometry(2.85, 0.06, 14, 48);
   const outerBezel = new THREE.Mesh(outerBezelGeo, chromeMat);
   outerGroup.add(outerBezel);
 
@@ -169,7 +169,7 @@ export function initIntro3D(options = {}) {
   }
 
   // Inner Housing Ring
-  const innerHousingGeo = new THREE.TorusGeometry(2.05, 0.042, 18, 64);
+  const innerHousingGeo = new THREE.TorusGeometry(2.05, 0.042, 12, 48);
   const innerHousing = new THREE.Mesh(innerHousingGeo, platinumMat);
   apertureAssembly.add(innerHousing);
 
@@ -208,12 +208,12 @@ export function initIntro3D(options = {}) {
   const deepStageGroup = new THREE.Group();
   masterGroup.add(deepStageGroup);
 
-  const gimbalRingGeo = new THREE.TorusGeometry(3.25, 0.05, 18, 64);
+  const gimbalRingGeo = new THREE.TorusGeometry(3.25, 0.05, 12, 48);
   const gimbalRing = new THREE.Mesh(gimbalRingGeo, darkSteelMat);
   gimbalRing.position.z = -2.2;
   deepStageGroup.add(gimbalRing);
 
-  const rearRingGeo = new THREE.TorusGeometry(4.1, 0.035, 16, 72);
+  const rearRingGeo = new THREE.TorusGeometry(4.1, 0.035, 12, 48);
   const rearRing = new THREE.Mesh(rearRingGeo, chromeMat);
   rearRing.position.z = -3.8;
   deepStageGroup.add(rearRing);
