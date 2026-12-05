@@ -77,6 +77,10 @@ export function initScrollSystem() {
   // 8. Smooth Scroll Anchor Links with Audio Feedback
   initSmoothScrollLinks(lenis);
 
+  if (typeof ScrollTrigger !== 'undefined') {
+    ScrollTrigger.refresh();
+  }
+
   return lenis;
 }
 
@@ -275,9 +279,11 @@ function initScrollAnimations() {
     );
   });
 
-  // D. Stationary Hero curtain-cover scrim as the rising sheet glides upward over it
+  // D. Stationary Hero curtain-cover scrim & Exposure depth exit as cover sheet rises
   const coverSheet = document.getElementById('sections-cover-sheet');
   const heroScrim = document.querySelector('.hero-cover-scrim');
+  const heroContentBox = document.querySelector('.hero-content-box');
+  const heroScrollCue = document.querySelector('.hero-scroll-cue');
   if (coverSheet && heroScrim) {
     gsap.fromTo(heroScrim,
       { opacity: 0 },
@@ -293,6 +299,32 @@ function initScrollAnimations() {
       }
     );
   }
+  if (coverSheet && heroContentBox) {
+    gsap.to(heroContentBox, {
+      y: -38,
+      opacity: 0.25,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: coverSheet,
+        start: 'top bottom',
+        end: 'top 15%',
+        scrub: true
+      }
+    });
+  }
+  if (coverSheet && heroScrollCue) {
+    gsap.to(heroScrollCue, {
+      opacity: 0,
+      y: 14,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: coverSheet,
+        start: 'top 92%',
+        end: 'top 65%',
+        scrub: true
+      }
+    });
+  }
 }
 
 /**
@@ -301,7 +333,6 @@ function initScrollAnimations() {
 function initHeroParallax() {
   const heroSection = document.getElementById('hero');
   const heroContent = document.querySelector('.hero-content-box');
-  const heroLens = document.querySelector('.hero-lens-stage');
   const parallaxNum = document.querySelector('#hero .parallax-number');
 
   if (!heroSection) return;
@@ -312,19 +343,15 @@ function initHeroParallax() {
     const ny = (e.clientY / h - 0.5) * 2;
 
     if (heroContent) {
-      heroContent.style.transform = `translate3d(${nx * 9}px, ${ny * 7}px, 0)`;
-    }
-    if (heroLens) {
-      heroLens.style.transform = `translate3d(${-nx * 15}px, ${-ny * 11}px, 0)`;
+      heroContent.style.transform = `translate3d(${nx * 8}px, ${ny * 6}px, 0)`;
     }
     if (parallaxNum) {
-      parallaxNum.style.transform = `translate3d(${nx * 24}px, ${ny * 18}px, 0)`;
+      parallaxNum.style.transform = `translate3d(${nx * 22}px, ${ny * 16}px, 0)`;
     }
   }, { passive: true });
 
   heroSection.addEventListener('mouseleave', () => {
     if (heroContent) heroContent.style.transform = 'translate3d(0, 0, 0)';
-    if (heroLens) heroLens.style.transform = 'translate3d(0, 0, 0)';
     if (parallaxNum) parallaxNum.style.transform = 'translate3d(0, 0, 0)';
   });
 }

@@ -1883,6 +1883,12 @@ body.exposed .hero-lens-stage {
   width: 100% !important;
   height: 100% !important;
   outline: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+#hero-lens-canvas.is-dragging {
+  cursor: grabbing;
 }
 
 .hero-lens-telemetry-hud {
@@ -1898,6 +1904,12 @@ body.exposed .hero-lens-stage {
   border: 1px solid var(--border-steel);
   border-radius: 3px;
   pointer-events: none;
+}
+
+body.theme-chrome .hero-lens-telemetry-hud {
+  background: rgba(232, 236, 240, 0.82);
+  color: #3a3f47;
+  border-color: rgba(120, 130, 142, 0.45);
 }
 
 /* ==========================================================================
