@@ -2263,8 +2263,16 @@ body.theme-chrome .frame-tag {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
   padding-top: 10px;
   border-top: 1px solid var(--border-steel);
+}
+
+.frame-links-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
 }
 
 .slider-drag-hint {

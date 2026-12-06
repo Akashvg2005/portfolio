@@ -51,14 +51,16 @@ const PORTFOLIO_KB = {
     studybuddy: {
       id: 'studybuddy',
       title: 'AI Study Buddy',
-      status: 'Planned Roadmap (To Do)',
-      live: false,
+      status: 'Deployed (Live on Vercel)',
+      live: true,
+      demoUrl: 'https://studybuddy-nine-rho.vercel.app/',
+      repoUrl: 'https://github.com/Akashvg2005/Studybuddy',
       stack: ['React', 'Three.js', 'LLM Orchestration', 'Graph Theory'],
-      tagline: '3D concept-map & spaced-repetition learning engine',
+      tagline: 'AI-powered learning assistant & study workflow platform',
       summary:
-        'An upcoming cognitive study workspace that turns dense engineering syllabi into navigable 3D knowledge graphs paired with adaptive spaced repetition.',
+        'A live AI-powered learning assistant deployed on Vercel that turns technical syllabi into structured learning workflows, interactive concept maps, and adaptive study retention.',
       whyItMatters:
-        'Instead of flat notes, students can visually see how core concepts connect and review weak nodes right before they fade from memory.'
+        'Instead of drowning in flat notes, students can break down complex subjects interactively and test it live right now.'
     },
     gesture: {
       id: 'gesture',
@@ -368,14 +370,16 @@ export function initPortfolioChatbot() {
     const nextIdx = (PROJECT_ORDER.indexOf(projectId) + 1) % PROJECT_ORDER.length;
     const nextProj = PORTFOLIO_KB.projects[PROJECT_ORDER[nextIdx]];
 
-    const acts = [
-      { label: 'View in Work', type: 'scroll', target: '#work' },
-      { label: `Next: ${nextProj.title}`, type: 'ask', prompt: `Tell me about ${nextProj.title}` }
-    ];
-    if (p.live) {
-      acts.push({ label: 'GitHub', type: 'url', target: PORTFOLIO_KB.profile.github });
+    const acts = [];
+    if (p.demoUrl) {
+      acts.push({ label: 'Open Live App', type: 'url', target: p.demoUrl });
     }
-    return { text: body, actions: acts };
+    if (p.live) {
+      acts.push({ label: 'GitHub Repo', type: 'url', target: p.repoUrl || PORTFOLIO_KB.profile.github });
+    }
+    acts.push({ label: 'View in Work', type: 'scroll', target: '#work' });
+    acts.push({ label: `Next: ${nextProj.title}`, type: 'ask', prompt: `Tell me about ${nextProj.title}` });
+    return { text: body, actions: acts.slice(0, 3) };
   }
 
   function answerSpecificTech(normQuery) {
@@ -392,9 +396,9 @@ export function initPortfolioChatbot() {
     if (/\b(three\.?js|webgl|gsap|lenis|javascript|html|css|react)\b/.test(normQuery)) {
       return {
         text:
-          "Definitely! On the frontend & 3D side, Akash builds tactile experiences with JavaScript, HTML5/CSS, Three.js, GSAP ScrollTrigger, and Lenis — literally powering the interactive 35mm cinema rig and smooth scroll right on this site.\n\nHe also pairs React + Three.js for upcoming concepts like AI Study Buddy.",
+          "Definitely! On the frontend & 3D side, Akash builds tactile experiences with JavaScript, HTML5/CSS, Three.js, GSAP ScrollTrigger, and Lenis — literally powering the interactive 35mm cinema rig right on this site.\n\nHe also pairs React + Three.js on shipped apps like AI Study Buddy (live on Vercel).",
         actions: [
-          { label: 'Explore Work', type: 'scroll', target: '#work' },
+          { label: 'AI Study Buddy Live', type: 'url', target: 'https://studybuddy-nine-rho.vercel.app/' },
           { label: 'See Optics Kit', type: 'scroll', target: '#skills' }
         ]
       };
@@ -566,37 +570,37 @@ export function initPortfolioChatbot() {
         }
         case 'shipped': {
           parts.push(
-            "Two of Akash’s headline builds are already active or deployed:\n\n" +
+            "Three of Akash’s headline builds are live or deployed:\n\n" +
               "• SignBridge (Production Pilot) — Real-time Indian Sign Language (ISL) interview AI using Python, MediaPipe, OpenCV, and WebRTC.\n" +
-              "• Smart Bus Tracking (Deployed) — College fleet tracking combining biometric face-recognition attendance with live GPS telemetry in Flutter & Firebase.\n\nWant me to walk through how either one works under the hood?"
+              "• Smart Bus Tracking (Deployed) — College fleet tracking combining biometric face-recognition attendance with live GPS telemetry in Flutter & Firebase.\n" +
+              "• AI Study Buddy (Deployed on Vercel) — AI-powered learning assistant live at studybuddy-nine-rho.vercel.app.\n\nWant to dive into any of them or try AI Study Buddy live?"
           );
-          lastProjectId = 'signbridge';
+          lastProjectId = 'studybuddy';
+          addAction({ label: 'Try AI Study Buddy', type: 'url', target: 'https://studybuddy-nine-rho.vercel.app/' });
           addAction({ label: 'Deep Dive: SignBridge', type: 'ask', prompt: 'Tell me about SignBridge' });
-          addAction({ label: 'Deep Dive: Smart Bus', type: 'ask', prompt: 'Tell me about Smart Bus Tracking' });
           addAction({ label: 'Jump to Work', type: 'scroll', target: '#work' });
           break;
         }
         case 'roadmap': {
           parts.push(
-            "On his upcoming R&D roadmap, Akash is designing two interactive spatial concepts:\n\n" +
-              "• AI Study Buddy — Turns technical syllabi into 3D concept graphs with spaced repetition (React, Three.js, LLM orchestration).\n" +
-              "• Gesture / AR Interface — Touchless mid-air control for 3D canvases using MediaPipe Hands & WebGL kinematics."
+            "With AI Study Buddy now live on Vercel, the main upcoming R&D concept on Akash’s roadmap is:\n\n" +
+              "• Gesture / AR Interface — Touchless mid-air control for 3D canvases and media viewports using MediaPipe Hands & WebGL kinematics."
           );
-          lastProjectId = 'studybuddy';
-          addAction({ label: 'About AI Study Buddy', type: 'ask', prompt: 'Tell me about AI Study Buddy' });
+          lastProjectId = 'gesture';
           addAction({ label: 'About Gesture / AR', type: 'ask', prompt: 'Tell me about Gesture AR Interface' });
+          addAction({ label: 'See Live Projects', type: 'ask', prompt: 'Which projects are live right now?' });
           break;
         }
         case 'projects': {
           parts.push(
-            "Akash’s Selected Works mix shipped engineering with forward-looking R&D:\n\n" +
+            "Akash’s Selected Works showcase three shipped builds plus one R&D concept:\n\n" +
               "1. SignBridge (Production Pilot) — Real-time ISL recognition & WebRTC interview accessibility.\n" +
               "2. Smart Bus Tracking (Deployed) — Biometric face attendance + live GPS fleet tracking in Flutter.\n" +
-              "3. AI Study Buddy (Roadmap) — Interactive 3D knowledge graphs with LLMs & Three.js.\n" +
-              "4. Gesture / AR Interface (Roadmap) — Touchless WebGL + MediaPipe hand control.\n\nPick any one and I’ll break down the problem and tech stack!"
+              "3. AI Study Buddy (Deployed on Vercel) — AI-powered learning assistant with live web deployment & GitHub repo.\n" +
+              "4. Gesture / AR Interface (Roadmap) — Touchless WebGL + MediaPipe hand control.\n\nPick any one for full details or open AI Study Buddy live!"
           );
+          addAction({ label: 'AI Study Buddy Live', type: 'url', target: 'https://studybuddy-nine-rho.vercel.app/' });
           addAction({ label: 'SignBridge Details', type: 'ask', prompt: 'Tell me about SignBridge' });
-          addAction({ label: 'Smart Bus Details', type: 'ask', prompt: 'Tell me about Smart Bus Tracking' });
           addAction({ label: 'Scroll to Work', type: 'scroll', target: '#work' });
           break;
         }
