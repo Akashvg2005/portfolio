@@ -2260,6 +2260,8 @@ body.theme-chrome .frame-tag {
 }
 
 .frame-actions-row {
+  position: relative;
+  z-index: 6;
   display: flex;
   justify-content: space-between;
   align-items: center;

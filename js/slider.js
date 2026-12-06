@@ -44,6 +44,7 @@ export class FilmStripSlider {
     this.lastDragX = 0;
     this.lastDragTime = 0;
     this.totalDragDist = 0;
+    this.didJustDrag = false;
     this.isKnobDragging = false;
     this.rafId = null;
 
@@ -172,7 +173,7 @@ export class FilmStripSlider {
     // 2. Click side frame to focus it cleanly
     this.slides.forEach((slide, idx) => {
       slide.addEventListener('click', (e) => {
-        if (this.totalDragDist > 6) {
+        if (this.didJustDrag) {
           e.preventDefault();
           return;
         }
@@ -264,6 +265,9 @@ export class FilmStripSlider {
 
   onPointerDown(e) {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
+
+    this.totalDragDist = 0;
+    this.didJustDrag = false;
     if (e.target.closest('button, a, input')) return;
 
     this.isDragging = true;
@@ -289,6 +293,9 @@ export class FilmStripSlider {
     const now = performance.now();
     const deltaX = e.clientX - this.dragStartX;
     this.totalDragDist = Math.abs(deltaX);
+    if (this.totalDragDist > 6) {
+      this.didJustDrag = true;
+    }
 
     let rawPos = this.dragStartPos + deltaX;
     // Smooth elastic rubber-band resistance beyond ends
@@ -333,6 +340,12 @@ export class FilmStripSlider {
     nearestIndex = Math.max(0, Math.min(nearestIndex, this.slideCount - 1));
 
     this.goToIndex(nearestIndex);
+
+    // Clear post-drag click suppression right after the browser finishes the click event turn
+    setTimeout(() => {
+      this.didJustDrag = false;
+      this.totalDragDist = 0;
+    }, 60);
   }
 
   applyTransform() {
