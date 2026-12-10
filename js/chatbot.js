@@ -204,6 +204,10 @@ export function initPortfolioChatbot() {
   const formEl = document.getElementById('ai-chat-form');
   const inputEl = document.getElementById('ai-chat-input');
   const quickChipsEl = document.getElementById('ai-quick-chips');
+  const calloutEl = document.getElementById('ai-proactive-callout');
+  const calloutTextEl = document.getElementById('ai-callout-text');
+  const calloutCtaEl = document.getElementById('ai-callout-cta');
+  const calloutDismissEl = document.getElementById('ai-callout-dismiss');
 
   if (!launcherBtn || !drawerEl || !messagesEl || !formEl || !inputEl) return;
 
@@ -211,15 +215,30 @@ export function initPortfolioChatbot() {
   let lastTopic = 'about';
   let lastProjectId = 'signbridge';
   let turnCount = 0;
+  let calloutSilenced = false;
+  let calloutShownCount = 0;
+  let calloutShowTimer = null;
+  let calloutHideTimer = null;
+  let activePromptAction = null;
   const conversationHistory = [];
 
   function scrollToBottom() {
     messagesEl.scrollTop = messagesEl.scrollHeight;
   }
 
+  function hideCallout() {
+    if (calloutHideTimer) clearTimeout(calloutHideTimer);
+    calloutHideTimer = null;
+    if (calloutEl) {
+      calloutEl.classList.remove('is-visible');
+      calloutEl.setAttribute('aria-hidden', 'true');
+    }
+  }
+
   function openDrawer() {
     if (isOpen) return;
     isOpen = true;
+    hideCallout();
     drawerEl.classList.add('is-open');
     drawerEl.setAttribute('aria-hidden', 'false');
     launcherBtn.setAttribute('aria-expanded', 'true');
@@ -828,4 +847,138 @@ export function initPortfolioChatbot() {
   });
 
   seedWelcome();
+
+  // =========================================================================
+  // PROACTIVE HELPFUL CHECK-INS & CONTEXTUAL SUGGESTIONS
+  // =========================================================================
+  if (calloutEl && calloutTextEl && calloutCtaEl) {
+    const generalPrompts = [
+      {
+        text: "Need a hand navigating Akash's work? Ask me anything!",
+        cta: 'Chat with Kairo',
+        prompt: null
+      },
+      {
+        text: 'Want to try Akash’s deployed live apps — AI Study Buddy & GestureDeck?',
+        cta: 'See Live Projects',
+        prompt: 'Which projects are live right now?'
+      },
+      {
+        text: 'Curious how SignBridge translates Indian Sign Language live over WebRTC?',
+        cta: 'Tell me more',
+        prompt: 'Tell me about SignBridge'
+      },
+      {
+        text: 'Looking for a quick recruiter summary on why Akash stands out?',
+        cta: 'Why Hire Akash?',
+        prompt: 'Why should we hire Akash?'
+      },
+      {
+        text: 'Did you know Section 05 has 4 playable camera mini-games?',
+        cta: 'Check Arcade',
+        prompt: 'Tell me about the arcade games'
+      }
+    ];
+
+    const sectionPrompts = {
+      work: {
+        text: 'Want a quick stack comparison across SignBridge, Smart Bus, Study Buddy & GestureDeck?',
+        cta: 'Compare Projects',
+        prompt: 'What are his best projects?'
+      },
+      skills: {
+        text: 'Want to check if Akash knows Python, OpenCV, Flutter, or Three.js?',
+        cta: 'Ask About Stack',
+        prompt: 'Does Akash know Python and OpenCV?'
+      },
+      leadership: {
+        text: 'Ask me about Akash’s IEEE Lead Videographer & TPC PR Head roles!',
+        cta: 'Leadership Details',
+        prompt: 'Tell me about his leadership and campus roles'
+      },
+      contact: {
+        text: 'Ready to connect? I can pull up Akash’s email, GitHub, or Resume PDF right now.',
+        cta: 'Contact & CV',
+        prompt: 'How can I contact or hire him?'
+      }
+    };
+
+    function pickContextualPrompt() {
+      const vh = window.innerHeight;
+      const mid = vh * 0.5;
+      const secs = document.querySelectorAll('section[data-section-id]');
+      for (let i = secs.length - 1; i >= 1; i--) {
+        const rect = secs[i].getBoundingClientRect();
+        if (rect.top <= mid) {
+          const id = secs[i].getAttribute('data-section-id');
+          if (sectionPrompts[id] && Math.random() < 0.55) {
+            return sectionPrompts[id];
+          }
+          break;
+        }
+      }
+      return generalPrompts[calloutShownCount % generalPrompts.length];
+    }
+
+    function scheduleNextCallout(delayMs) {
+      if (calloutShowTimer) clearTimeout(calloutShowTimer);
+      if (calloutSilenced || calloutShownCount >= 5) return;
+      calloutShowTimer = setTimeout(() => {
+        if (calloutSilenced || isOpen || document.hidden || !document.body.classList.contains('site-entered')) {
+          scheduleNextCallout(9000);
+          return;
+        }
+
+        const item = pickContextualPrompt();
+        calloutTextEl.textContent = item.text;
+        calloutCtaEl.textContent = item.cta;
+        activePromptAction = item.prompt;
+        calloutShownCount += 1;
+
+        calloutEl.classList.add('is-visible');
+        calloutEl.setAttribute('aria-hidden', 'false');
+
+        if (calloutHideTimer) clearTimeout(calloutHideTimer);
+        calloutHideTimer = setTimeout(() => {
+          hideCallout();
+          scheduleNextCallout(36000 + Math.floor(Math.random() * 12000));
+        }, 9500);
+      }, delayMs);
+    }
+
+    calloutCtaEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const promptToRun = activePromptAction;
+      hideCallout();
+      openDrawer();
+      if (promptToRun) {
+        handleUserQuery(promptToRun);
+      }
+    });
+
+    if (calloutDismissEl) {
+      calloutDismissEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        calloutSilenced = true;
+        if (calloutShowTimer) clearTimeout(calloutShowTimer);
+        hideCallout();
+      });
+    }
+
+    calloutEl.addEventListener('mouseenter', () => {
+      if (calloutHideTimer) clearTimeout(calloutHideTimer);
+    });
+
+    calloutEl.addEventListener('mouseleave', () => {
+      if (calloutEl.classList.contains('is-visible')) {
+        calloutHideTimer = setTimeout(() => {
+          hideCallout();
+          scheduleNextCallout(38000);
+        }, 5500);
+      }
+    });
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scheduleNextCallout(prefersReduced ? 16000 : 8000);
+  }
 }
