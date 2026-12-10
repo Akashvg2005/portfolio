@@ -301,16 +301,17 @@ function initScrollAnimations() {
     );
   });
 
-  // D. Stationary Hero curtain-cover scrim & Exposure depth exit as cover sheet rises
+  // D. Stationary Hero fade-out & depth exit as #about glides upward over it
   const coverSheet = document.getElementById('sections-cover-sheet');
   const heroScrim = document.querySelector('.hero-cover-scrim');
   const heroContentBox = document.querySelector('.hero-content-box');
+  const heroTerminalStage = document.querySelector('#hero .t-stage');
   const heroScrollCue = document.querySelector('.hero-scroll-cue');
   if (coverSheet && heroScrim) {
     gsap.fromTo(heroScrim,
       { opacity: 0 },
       {
-        opacity: 0.72,
+        opacity: 0.86,
         ease: 'none',
         scrollTrigger: {
           trigger: coverSheet,
@@ -321,15 +322,18 @@ function initScrollAnimations() {
       }
     );
   }
-  if (coverSheet && heroContentBox) {
-    gsap.to(heroContentBox, {
-      y: -38,
-      opacity: 0.25,
+  const heroExitTargets = [heroContentBox, heroTerminalStage].filter(Boolean);
+  if (coverSheet && heroExitTargets.length > 0) {
+    gsap.to(heroExitTargets, {
+      y: -36,
+      scale: 0.965,
+      opacity: 0,
       ease: 'none',
+      immediateRender: false,
       scrollTrigger: {
         trigger: coverSheet,
         start: 'top bottom',
-        end: 'top 15%',
+        end: 'top 12%',
         scrub: true
       }
     });
@@ -348,32 +352,86 @@ function initScrollAnimations() {
     });
   }
 
-  // E. Stacking-card cover scrim for every subsequent department (02->03 ... 07->08)
+  // E. Stacking-card cross-fade transitions across all departments (02->03 ... 07->08)
   const stackedFrames = Array.from(document.querySelectorAll('.section-camera-frame:not(#hero)'));
-  for (let i = 0; i < stackedFrames.length - 1; i++) {
-    const currentCard = stackedFrames[i];
-    const nextCard = stackedFrames[i + 1];
-    let scrim = currentCard.querySelector('.section-cover-scrim');
-    if (!scrim) {
-      scrim = document.createElement('div');
-      scrim.className = 'section-cover-scrim';
-      scrim.setAttribute('aria-hidden', 'true');
-      currentCard.appendChild(scrim);
-    }
-    gsap.fromTo(scrim,
-      { opacity: 0 },
-      {
-        opacity: 0.76,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: nextCard,
-          start: 'top bottom',
-          end: 'top top',
-          scrub: true
-        }
-      }
+  stackedFrames.forEach((card, i) => {
+    const contentEls = Array.from(card.children).filter(
+      (el) => !el.classList.contains('section-cover-scrim') && !el.classList.contains('parallax-number')
     );
-  }
+
+    if (contentEls.length > 0) {
+      gsap.fromTo(contentEls,
+        { opacity: 0.15, y: 26 },
+        {
+          opacity: 1,
+          y: 0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: card,
+            start: 'top 96%',
+            end: 'top 36%',
+            scrub: true
+          }
+        }
+      );
+    }
+
+    if (i < stackedFrames.length - 1) {
+      const nextCard = stackedFrames[i + 1];
+      let scrim = card.querySelector('.section-cover-scrim');
+      if (!scrim) {
+        scrim = document.createElement('div');
+        scrim.className = 'section-cover-scrim';
+        scrim.setAttribute('aria-hidden', 'true');
+        card.appendChild(scrim);
+      }
+
+      gsap.fromTo(scrim,
+        { opacity: 0 },
+        {
+          opacity: 0.86,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: nextCard,
+            start: 'top bottom',
+            end: 'top top',
+            scrub: true
+          }
+        }
+      );
+
+      if (contentEls.length > 0) {
+        gsap.to(contentEls, {
+          opacity: 0,
+          y: -34,
+          scale: 0.965,
+          ease: 'none',
+          immediateRender: false,
+          scrollTrigger: {
+            trigger: nextCard,
+            start: 'top bottom',
+            end: 'top 12%',
+            scrub: true
+          }
+        });
+      }
+
+      const bgNum = card.querySelector('.parallax-number');
+      if (bgNum) {
+        gsap.to(bgNum, {
+          opacity: 0.08,
+          ease: 'none',
+          immediateRender: false,
+          scrollTrigger: {
+            trigger: nextCard,
+            start: 'top bottom',
+            end: 'top 15%',
+            scrub: true
+          }
+        });
+      }
+    }
+  });
 }
 
 /**

@@ -427,68 +427,114 @@
       </div>
 
       <div class="about-grid">
-        <!-- Viewfinder Framed Portrait -->
-        <div class="viewfinder-portrait-frame">
-          <span class="viewfinder-bracket-tl"></span>
-          <span class="viewfinder-bracket-tr"></span>
-          <span class="viewfinder-bracket-bl"></span>
-          <span class="viewfinder-bracket-br"></span>
-
-          <div class="curtain-reveal-box" id="viewfinder-curtain-box">
-            <div class="silver-curtain"></div>
-
-            <!-- Automated & Interactive Camera Shutter Slideshow (5 Frames) -->
-            <div class="viewfinder-slideshow" id="viewfinder-slideshow">
-              <!-- Frame 01: Main Cinematographer Shot -->
-              <div class="slideshow-slide active" data-slide-index="0">
-                <img src="assets/images/akash-cinematographer.jpg" alt="Akash V G — Cinematographer"
-                  class="portrait-image" loading="lazy" />
-              </div>
-              <div class="slideshow-slide" data-slide-index="1">
-                <img src="assets/images/akash-portrait-monument.jpg" alt="Akash V G" class="portrait-image"
-                  loading="lazy" />
-              </div>
-              <div class="slideshow-slide" data-slide-index="2">
-                <img src="assets/images/akash-portrait-urban.jpg" alt="Akash V G" class="portrait-image"
-                  loading="lazy" />
-              </div>
-              <div class="slideshow-slide" data-slide-index="3">
-                <img src="assets/images/akash-mountains.jpg" alt="Akash V G" class="portrait-image" loading="lazy" />
-              </div>
-              <div class="slideshow-slide" data-slide-index="4">
-                <img src="assets/images/akash-coastal.jpg" alt="Akash V G" class="portrait-image" loading="lazy" />
-              </div>
-
-              <!-- Optical Shutter Flash Overlay -->
-              <div class="viewfinder-shutter-flash" id="viewfinder-shutter-flash"></div>
+        <!-- DSLR Rear Camera Housing & Live-View LCD Monitor -->
+        <div class="viewfinder-portrait-frame dslr-camera-body">
+          <!-- DSLR Eyepiece Prism Crown & Top Mode Trim -->
+          <div class="dslr-top-deck" aria-hidden="true">
+            <div class="dslr-eyepiece-housing">
+              <span class="dslr-eyepiece-glass"></span>
             </div>
+            <div class="dslr-deck-status">
+              <span class="dslr-live-dot"></span>
+              <span>PLAYBACK // 35mm MONITOR</span>
+            </div>
+            <div class="dslr-dial-knobs">
+              <span></span><span></span>
+            </div>
+          </div>
 
-            <!-- Viewfinder HUD Overlays: Camera Telemetry Only (No Image Names in Bottom) -->
-            <div class="viewfinder-overlay-hud">
-              <div class="hud-top-row">
-                <span>REC &bull; 24FPS</span>
-                <span>ISO 400 &bull; f/2.0</span>
+          <!-- Recessed DSLR LCD Glass Screen -->
+          <div class="dslr-lcd-bezel">
+            <div class="curtain-reveal-box" id="viewfinder-curtain-box">
+              <div class="silver-curtain"></div>
+
+              <!-- Automated & Interactive Camera Shutter Slideshow (5 Frames) -->
+              <div class="viewfinder-slideshow" id="viewfinder-slideshow">
+                <div class="slideshow-slide active" data-slide-index="0">
+                  <img src="assets/images/akash-cinematographer.jpg" alt="Akash V G — Cinematographer"
+                    class="portrait-image" loading="lazy" />
+                </div>
+                <div class="slideshow-slide" data-slide-index="1">
+                  <img src="assets/images/akash-portrait-monument.jpg" alt="Akash V G" class="portrait-image"
+                    loading="lazy" />
+                </div>
+                <div class="slideshow-slide" data-slide-index="2">
+                  <img src="assets/images/akash-portrait-urban.jpg" alt="Akash V G" class="portrait-image"
+                    loading="lazy" />
+                </div>
+                <div class="slideshow-slide" data-slide-index="3">
+                  <img src="assets/images/akash-mountains.jpg" alt="Akash V G" class="portrait-image" loading="lazy" />
+                </div>
+                <div class="slideshow-slide" data-slide-index="4">
+                  <img src="assets/images/akash-coastal.jpg" alt="Akash V G" class="portrait-image" loading="lazy" />
+                </div>
+
+                <!-- Optical Shutter Flash Overlay -->
+                <div class="viewfinder-shutter-flash" id="viewfinder-shutter-flash"></div>
               </div>
-              <div class="hud-bottom-row">
-                <span>SHUTTER: 1/50s</span>
-                <span>35mm FILM &bull; KERALA, IN</span>
+
+              <!-- DSLR Rule-of-Thirds Grid & Center AF Focus Box -->
+              <div class="dslr-lcd-grid" aria-hidden="true">
+                <div class="dslr-af-reticle" id="dslr-af-reticle">
+                  <span class="af-c af-tl"></span>
+                  <span class="af-c af-tr"></span>
+                  <span class="af-c af-bl"></span>
+                  <span class="af-c af-br"></span>
+                  <span class="af-dot"></span>
+                </div>
+              </div>
+
+              <!-- DSLR On-Screen Display (OSD) Telemetry Overlay (No Image Names) -->
+              <div class="viewfinder-overlay-hud dslr-osd">
+                <div class="dslr-osd-top">
+                  <div class="dslr-osd-group">
+                    <span class="dslr-mode-badge">M</span>
+                    <span>AF-C</span>
+                    <span>RAW+L</span>
+                  </div>
+                  <div class="dslr-osd-group">
+                    <span id="dslr-frame-counter">100-0001</span>
+                    <span class="dslr-battery" title="Battery 94%"><i></i></span>
+                  </div>
+                </div>
+
+                <div class="dslr-osd-bottom">
+                  <span id="dslr-shutter-val">1/250</span>
+                  <span id="dslr-aperture-val">F2.0</span>
+                  <span class="dslr-meter" aria-hidden="true">-2&middot;&middot;1&middot;&middot;&#9662;&middot;&middot;1&middot;&middot;+2</span>
+                  <span id="dslr-iso-val">ISO 400</span>
+                  <svg class="dslr-histogram" width="38" height="14" viewBox="0 0 38 14" aria-hidden="true">
+                    <path d="M1 13 L4 13 L7 9 L10 11 L13 5 L16 7 L19 2 L22 6 L25 9 L28 4 L31 10 L34 12 L37 13 Z"
+                      fill="rgba(246, 247, 248, 0.35)" stroke="rgba(246, 247, 248, 0.78)" stroke-width="0.9" />
+                  </svg>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- Minimalist Shutter Frame Progress Controls (No Names) -->
-          <div class="slideshow-progress-bar" aria-label="Slideshow Controls">
-            <button type="button" class="slideshow-arrow-btn prev" id="slideshow-prev-btn"
-              aria-label="Previous Frame">&lsaquo;</button>
-            <div class="slideshow-dashes">
-              <button type="button" class="slide-dash-btn active" data-dash-index="0" aria-label="Slide 1"></button>
-              <button type="button" class="slide-dash-btn" data-dash-index="1" aria-label="Slide 2"></button>
-              <button type="button" class="slide-dash-btn" data-dash-index="2" aria-label="Slide 3"></button>
-              <button type="button" class="slide-dash-btn" data-dash-index="3" aria-label="Slide 4"></button>
-              <button type="button" class="slide-dash-btn" data-dash-index="4" aria-label="Slide 5"></button>
+          <!-- DSLR Rear Hardware Button Deck -->
+          <div class="dslr-controls-deck">
+            <div class="dslr-hw-labels" aria-hidden="true">
+              <span class="dslr-keycap">MENU</span>
+              <span class="dslr-keycap">INFO</span>
             </div>
-            <button type="button" class="slideshow-arrow-btn next" id="slideshow-next-btn"
-              aria-label="Next Frame">&rsaquo;</button>
+            <div class="slideshow-progress-bar" aria-label="Slideshow Controls">
+              <button type="button" class="slideshow-arrow-btn prev" id="slideshow-prev-btn"
+                aria-label="Previous Frame">&lsaquo;</button>
+              <div class="slideshow-dashes">
+                <button type="button" class="slide-dash-btn active" data-dash-index="0" aria-label="Slide 1"></button>
+                <button type="button" class="slide-dash-btn" data-dash-index="1" aria-label="Slide 2"></button>
+                <button type="button" class="slide-dash-btn" data-dash-index="2" aria-label="Slide 3"></button>
+                <button type="button" class="slide-dash-btn" data-dash-index="3" aria-label="Slide 4"></button>
+                <button type="button" class="slide-dash-btn" data-dash-index="4" aria-label="Slide 5"></button>
+              </div>
+              <button type="button" class="slideshow-arrow-btn next" id="slideshow-next-btn"
+                aria-label="Next Frame">&rsaquo;</button>
+            </div>
+            <div class="dslr-hw-labels" aria-hidden="true">
+              <span class="dslr-keycap">DISP</span>
+              <span class="dslr-keycap dslr-play-cap">&#9654;</span>
+            </div>
           </div>
         </div>
 

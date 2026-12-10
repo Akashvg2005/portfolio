@@ -158,12 +158,37 @@ function initViewfinderSlideshow() {
   const prevBtn = document.getElementById('slideshow-prev-btn');
   const nextBtn = document.getElementById('slideshow-next-btn');
   const flash = document.getElementById('viewfinder-shutter-flash');
+  const counterEl = document.getElementById('dslr-frame-counter');
+  const shutterEl = document.getElementById('dslr-shutter-val');
+  const apertureEl = document.getElementById('dslr-aperture-val');
+  const isoEl = document.getElementById('dslr-iso-val');
+  const afReticleEl = document.getElementById('dslr-af-reticle');
 
   if (!slideshow || slides.length === 0) return;
+
+  const exifMeta = [
+    { shutter: '1/250', aperture: 'F2.0', iso: 'ISO 400' },
+    { shutter: '1/500', aperture: 'F2.8', iso: 'ISO 200' },
+    { shutter: '1/160', aperture: 'F1.4', iso: 'ISO 800' },
+    { shutter: '1/1000', aperture: 'F4.0', iso: 'ISO 100' },
+    { shutter: '1/320', aperture: 'F2.0', iso: 'ISO 200' }
+  ];
 
   let currentIndex = 0;
   let timer = null;
   let isTransitioning = false;
+
+  function syncDslrOsd(idx) {
+    const meta = exifMeta[idx % exifMeta.length];
+    if (counterEl) counterEl.textContent = `100-000${idx + 1}`;
+    if (shutterEl) shutterEl.textContent = meta.shutter;
+    if (apertureEl) apertureEl.textContent = meta.aperture;
+    if (isoEl) isoEl.textContent = meta.iso;
+    if (afReticleEl) {
+      afReticleEl.classList.add('is-locking');
+      setTimeout(() => afReticleEl.classList.remove('is-locking'), 280);
+    }
+  }
 
   function goToSlide(index) {
     if (isTransitioning || index === currentIndex) return;
@@ -180,6 +205,7 @@ function initViewfinderSlideshow() {
     if (dashes[currentIndex]) dashes[currentIndex].classList.remove('active');
 
     currentIndex = (index + slides.length) % slides.length;
+    syncDslrOsd(currentIndex);
 
     // Incoming slide with scale and exposure reveal
     setTimeout(() => {
