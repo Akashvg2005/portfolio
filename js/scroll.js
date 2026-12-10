@@ -377,31 +377,37 @@ function initScrollAnimations() {
 }
 
 /**
- * 3D Mousemove Parallax for Hero Elements
+ * Silky Damped Mousemove Parallax for Hero Typography & Backdrop Number
  */
 function initHeroParallax() {
+  if (typeof gsap === 'undefined' || window.matchMedia('(pointer: coarse)').matches) return;
   const heroSection = document.getElementById('hero');
-  const heroContent = document.querySelector('.hero-content-box');
+  const heroName = document.querySelector('#hero .hero-name');
   const parallaxNum = document.querySelector('#hero .parallax-number');
 
-  if (!heroSection) return;
+  if (!heroSection || (!heroName && !parallaxNum)) return;
 
-  heroSection.addEventListener('mousemove', (e) => {
-    const { innerWidth: w, innerHeight: h } = window;
-    const nx = (e.clientX / w - 0.5) * 2;
-    const ny = (e.clientY / h - 0.5) * 2;
+  const moveNameX = heroName ? gsap.quickTo(heroName, 'x', { duration: 0.85, ease: 'power3.out' }) : null;
+  const moveNameY = heroName ? gsap.quickTo(heroName, 'y', { duration: 0.85, ease: 'power3.out' }) : null;
+  const moveNumX = parallaxNum ? gsap.quickTo(parallaxNum, 'x', { duration: 1.1, ease: 'power3.out' }) : null;
+  const moveNumY = parallaxNum ? gsap.quickTo(parallaxNum, 'y', { duration: 1.1, ease: 'power3.out' }) : null;
 
-    if (heroContent) {
-      heroContent.style.transform = `translate3d(${nx * 8}px, ${ny * 6}px, 0)`;
-    }
-    if (parallaxNum) {
-      parallaxNum.style.transform = `translate3d(${nx * 22}px, ${ny * 16}px, 0)`;
-    }
+  heroSection.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+    const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+
+    moveNameX?.(nx * 5);
+    moveNameY?.(ny * 3.5);
+    moveNumX?.(nx * 16);
+    moveNumY?.(ny * 12);
   }, { passive: true });
 
   heroSection.addEventListener('mouseleave', () => {
-    if (heroContent) heroContent.style.transform = 'translate3d(0, 0, 0)';
-    if (parallaxNum) parallaxNum.style.transform = 'translate3d(0, 0, 0)';
+    moveNameX?.(0);
+    moveNameY?.(0);
+    moveNumX?.(0);
+    moveNumY?.(0);
   });
 }
 
