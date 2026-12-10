@@ -371,11 +371,32 @@
           </div>
         </div>
 
-        <!-- Hero Right 3D 35mm Studio Cinema Camera Rig -->
-        <div class="hero-lens-stage">
-          <canvas id="hero-lens-canvas" aria-label="3D Interactive 35mm Studio Cinema Camera"></canvas>
-          <div class="hero-lens-telemetry-hud">
-            CINE RIG: 35mm STUDIO &bull; DRAG TO ORBIT
+        <!-- Hero Interactive Terminal -->
+        <div class="t-stage">
+          <div class="t-win is-scanlines" id="hero-terminal-window" role="region" aria-label="Interactive Portfolio Terminal">
+            <div class="t-bar">
+              <div class="t-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <span class="t-title">guest@akash &mdash; studio</span>
+              <button type="button" class="t-skip" id="terminal-skip-btn">Skip intro</button>
+            </div>
+            <div class="t-body" id="terminal-body" data-lenis-prevent>
+              <div id="terminal-output" aria-live="polite"></div>
+            </div>
+            <div class="t-chips" aria-label="Quick terminal commands">
+              <button type="button" class="t-chip" data-cmd="help">help</button>
+              <button type="button" class="t-chip" data-cmd="whoami">whoami</button>
+              <button type="button" class="t-chip" data-cmd="ls projects">ls projects</button>
+              <button type="button" class="t-chip" data-cmd="contact">contact</button>
+              <button type="button" class="t-chip" data-cmd="cv">cv</button>
+            </div>
+            <form class="t-inrow" id="terminal-form" autocomplete="off">
+              <label for="terminal-input" class="sr-only">Terminal command input</label>
+              <span class="t-prompt" aria-hidden="true">guest@akash:~$</span>
+              <div class="t-inwrap">
+                <input type="text" id="terminal-input" class="t-in" placeholder=" " autocapitalize="none" spellcheck="false" />
+                <span class="t-cur" aria-hidden="true"></span>
+              </div>
+            </form>
           </div>
         </div>
       </div>
@@ -1678,7 +1699,7 @@
   <!-- Lenis Smooth Scroller -->
   <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
 
-  <!-- Three.js (3D Chrome Lens & Optic) -->
+  <!-- Three.js (Cinematic Intro Sequence) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <!-- Main ES Module Entry Point -->
