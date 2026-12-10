@@ -347,6 +347,33 @@ function initScrollAnimations() {
       }
     });
   }
+
+  // E. Stacking-card cover scrim for every subsequent department (02->03 ... 07->08)
+  const stackedFrames = Array.from(document.querySelectorAll('.section-camera-frame:not(#hero)'));
+  for (let i = 0; i < stackedFrames.length - 1; i++) {
+    const currentCard = stackedFrames[i];
+    const nextCard = stackedFrames[i + 1];
+    let scrim = currentCard.querySelector('.section-cover-scrim');
+    if (!scrim) {
+      scrim = document.createElement('div');
+      scrim.className = 'section-cover-scrim';
+      scrim.setAttribute('aria-hidden', 'true');
+      currentCard.appendChild(scrim);
+    }
+    gsap.fromTo(scrim,
+      { opacity: 0 },
+      {
+        opacity: 0.76,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: nextCard,
+          start: 'top bottom',
+          end: 'top top',
+          scrub: true
+        }
+      }
+    );
+  }
 }
 
 /**

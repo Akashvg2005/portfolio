@@ -1409,15 +1409,25 @@ body.exposed .fixed-side-telemetry {
   padding: 130px 32px 100px;
 }
 
-/* Rising Upward Cover-Sheet Stacking for Sections 02..08 (mirrors 01 -> 02 transition) */
+/* Rising Upward Stacking Department Cards for Sections 02..08 (mirrors 01 -> 02 transition) */
 .section-camera-frame:not(#hero) {
   position: sticky;
   top: 0;
   max-width: none;
   min-height: 100vh;
-  padding: 120px max(32px, calc(50% - 608px)) 96px;
-  background-color: var(--bg-graphite);
-  box-shadow: 0 -32px 72px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(246, 247, 248, 0.14);
+  padding: 86px max(32px, calc(50% - 608px)) 64px;
+  border-top: 1px solid rgba(246, 247, 248, 0.2);
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  box-shadow: 0 -28px 72px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(246, 247, 248, 0.14);
+}
+
+#about, #skills, #leadership, #contact {
+  background-color: #121316;
+}
+
+#work, #arcade, #certifications {
+  background-color: #181a1f;
 }
 
 #about { z-index: 2; }
@@ -1428,8 +1438,37 @@ body.exposed .fixed-side-telemetry {
 #certifications { z-index: 7; }
 #contact { z-index: 8; }
 
+.section-cover-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+  background: radial-gradient(ellipse at 50% 45%, rgba(8, 9, 12, 0.62) 0%, rgba(8, 9, 12, 0.88) 100%);
+  opacity: 0;
+  border-radius: inherit;
+  will-change: opacity;
+}
+
+body.theme-chrome #about,
+body.theme-chrome #skills,
+body.theme-chrome #leadership,
+body.theme-chrome #contact {
+  background-color: #E8EBEF;
+}
+
+body.theme-chrome #work,
+body.theme-chrome #arcade,
+body.theme-chrome #certifications {
+  background-color: #DCE0E7;
+}
+
 body.theme-chrome .section-camera-frame:not(#hero) {
-  box-shadow: 0 -24px 60px rgba(10, 12, 16, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  border-top-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 -24px 60px rgba(10, 12, 16, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+body.theme-chrome .section-cover-scrim {
+  background: radial-gradient(ellipse at 50% 45%, rgba(180, 186, 194, 0.52) 0%, rgba(145, 152, 162, 0.82) 100%);
 }
 
 .section-camera-frame:not(#hero) .parallax-number {
@@ -1456,7 +1495,7 @@ body.theme-chrome .section-camera-frame:not(#hero) {
 .section-meta-header {
   position: relative;
   z-index: 2;
-  margin-bottom: 50px;
+  margin-bottom: 34px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1547,17 +1586,15 @@ body.theme-chrome .hero-cover-scrim {
   background: radial-gradient(ellipse at 50% 60%, rgba(180, 186, 194, 0.65) 0%, rgba(155, 162, 172, 0.88) 100%);
 }
 
-/* Opaque Rising Sheet: Balancing Sections (#about -> #contact) come upward & cover #hero */
+/* Stacking Container Holding Sections 02 -> 08 Above Stationary Hero */
 .sections-cover-sheet {
   position: relative;
   z-index: 2;
   width: 100%;
-  background-color: var(--bg-graphite);
-  box-shadow: 0 -36px 85px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(246, 247, 248, 0.14);
 }
 
 body.theme-chrome .sections-cover-sheet {
-  box-shadow: 0 -28px 70px rgba(10, 12, 16, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  background: transparent;
 }
 
 /* Minimalist Optical Scroll Cue */
