@@ -64,15 +64,17 @@ const PORTFOLIO_KB = {
     },
     gesture: {
       id: 'gesture',
-      title: 'Gesture / AR Interface',
-      status: 'Planned Roadmap (Lab Concept)',
-      live: false,
+      title: 'GestureDeck',
+      status: 'Deployed (Live on GitHub Pages)',
+      live: true,
+      demoUrl: 'https://akashvg2005.github.io/Gesture-deck/',
+      repoUrl: 'https://github.com/Akashvg2005/Gesture-deck',
       stack: ['JavaScript', 'WebGL', 'MediaPipe Hands', 'Kinematics'],
-      tagline: 'Zero-contact spatial hand-tracking canvas controller',
+      tagline: 'Zero-contact spatial hand-tracking & gesture deck',
       summary:
-        'An R&D interaction concept using MediaPipe hand-landmark kinematics and WebGL transforms so users can orbit models or scrub media in mid-air without touching a screen.',
+        'A live browser-based spatial interaction deck using MediaPipe hand-landmark kinematics and WebGL transforms so users can navigate and control decks or canvases mid-air without touching a screen.',
       whyItMatters:
-        'A natural bridge between Akash’s computer vision background and spatial UI design.'
+        'A direct bridge between Akash’s computer vision engineering and touchless spatial UI design — and you can try it live in your browser.'
     }
   },
   skills: [
@@ -145,7 +147,7 @@ const INTENT_RULES = [
   { id: 'signbridge', patterns: ['signbridge', 'sign bridge', 'isl', 'deaf', 'sign language', 'webrtc', 'interview ai'], weight: 12 },
   { id: 'smartbus', patterns: ['smart bus', 'smartbus', 'bus tracking', 'bus', 'fleet', 'gps', 'biometric', 'attendance', 'iot'], weight: 12 },
   { id: 'studybuddy', patterns: ['study buddy', 'studybuddy', 'concept map', 'spaced repetition', 'syllabus', 'knowledge graph'], weight: 12 },
-  { id: 'gesture', patterns: ['gesture', 'ar interface', 'hand tracking', 'touchless', 'mid-air', 'mediapipe hands', 'kinematics'], weight: 12 },
+  { id: 'gesture', patterns: ['gesturedeck', 'gesture deck', 'gesture-deck', 'gesture', 'ar interface', 'hand tracking', 'touchless', 'mid-air', 'mediapipe hands', 'kinematics'], weight: 12 },
   { id: 'shipped', patterns: ['live', 'deployed', 'shipped', 'real project', 'finished', 'completed', 'working project', 'production'], weight: 10 },
   { id: 'roadmap', patterns: ['roadmap', 'upcoming', 'planned', 'future project', 'to do', 'next project', 'working on next'], weight: 10 },
   { id: 'whyhire', patterns: ['why hire', 'stand out', 'unique', 'strength', 'strongest', 'recruiter', 'good fit', 'special', 'different'], weight: 10 },
@@ -570,37 +572,38 @@ export function initPortfolioChatbot() {
         }
         case 'shipped': {
           parts.push(
-            "Three of Akash’s headline builds are live or deployed:\n\n" +
+            "All four of Akash’s headline projects are built and active:\n\n" +
               "• SignBridge (Production Pilot) — Real-time Indian Sign Language (ISL) interview AI using Python, MediaPipe, OpenCV, and WebRTC.\n" +
               "• Smart Bus Tracking (Deployed) — College fleet tracking combining biometric face-recognition attendance with live GPS telemetry in Flutter & Firebase.\n" +
-              "• AI Study Buddy (Deployed on Vercel) — AI-powered learning assistant live at studybuddy-nine-rho.vercel.app.\n\nWant to dive into any of them or try AI Study Buddy live?"
+              "• AI Study Buddy (Deployed on Vercel) — AI-powered learning assistant live at studybuddy-nine-rho.vercel.app.\n" +
+              "• GestureDeck (Deployed on GitHub Pages) — Zero-contact hand-tracking & spatial UI deck live in your browser.\n\nWant to open one live or hear how a specific build works?"
           );
-          lastProjectId = 'studybuddy';
+          lastProjectId = 'gesture';
+          addAction({ label: 'Try GestureDeck', type: 'url', target: 'https://akashvg2005.github.io/Gesture-deck/' });
           addAction({ label: 'Try AI Study Buddy', type: 'url', target: 'https://studybuddy-nine-rho.vercel.app/' });
-          addAction({ label: 'Deep Dive: SignBridge', type: 'ask', prompt: 'Tell me about SignBridge' });
           addAction({ label: 'Jump to Work', type: 'scroll', target: '#work' });
           break;
         }
         case 'roadmap': {
           parts.push(
-            "With AI Study Buddy now live on Vercel, the main upcoming R&D concept on Akash’s roadmap is:\n\n" +
-              "• Gesture / AR Interface — Touchless mid-air control for 3D canvases and media viewports using MediaPipe Hands & WebGL kinematics."
+            "Every headline project in Akash’s Selected Works (SignBridge, Smart Bus Tracking, AI Study Buddy, and GestureDeck) is now completed and shipped!\n\nYou can test both AI Study Buddy and GestureDeck live right in your browser, or inspect all four in Section 03."
           );
           lastProjectId = 'gesture';
-          addAction({ label: 'About Gesture / AR', type: 'ask', prompt: 'Tell me about Gesture AR Interface' });
-          addAction({ label: 'See Live Projects', type: 'ask', prompt: 'Which projects are live right now?' });
+          addAction({ label: 'Open GestureDeck Live', type: 'url', target: 'https://akashvg2005.github.io/Gesture-deck/' });
+          addAction({ label: 'Open AI Study Buddy', type: 'url', target: 'https://studybuddy-nine-rho.vercel.app/' });
+          addAction({ label: 'Jump to Work', type: 'scroll', target: '#work' });
           break;
         }
         case 'projects': {
           parts.push(
-            "Akash’s Selected Works showcase three shipped builds plus one R&D concept:\n\n" +
+            "All 4 of Akash’s Selected Works are now completed:\n\n" +
               "1. SignBridge (Production Pilot) — Real-time ISL recognition & WebRTC interview accessibility.\n" +
               "2. Smart Bus Tracking (Deployed) — Biometric face attendance + live GPS fleet tracking in Flutter.\n" +
               "3. AI Study Buddy (Deployed on Vercel) — AI-powered learning assistant with live web deployment & GitHub repo.\n" +
-              "4. Gesture / AR Interface (Roadmap) — Touchless WebGL + MediaPipe hand control.\n\nPick any one for full details or open AI Study Buddy live!"
+              "4. GestureDeck (Deployed on GitHub Pages) — Touchless WebGL + MediaPipe hand-tracking interaction deck.\n\nPick any project to explore or launch the live deployments!"
           );
+          addAction({ label: 'GestureDeck Live', type: 'url', target: 'https://akashvg2005.github.io/Gesture-deck/' });
           addAction({ label: 'AI Study Buddy Live', type: 'url', target: 'https://studybuddy-nine-rho.vercel.app/' });
-          addAction({ label: 'SignBridge Details', type: 'ask', prompt: 'Tell me about SignBridge' });
           addAction({ label: 'Scroll to Work', type: 'scroll', target: '#work' });
           break;
         }
