@@ -432,6 +432,73 @@ function initScrollAnimations() {
       }
     }
   });
+
+  // F. Progressive staggered entrance animations for section texts, cards & tiles
+  const revealGroup = (triggerSel, itemSel, fromVars = {}, opts = {}) => {
+    const triggerEl = document.querySelector(triggerSel);
+    const items = document.querySelectorAll(itemSel);
+    if (!triggerEl || items.length === 0) return;
+
+    gsap.fromTo(items,
+      { opacity: 0, y: 24, ...fromVars },
+      {
+        opacity: 1,
+        x: 0,
+        y: 0,
+        scale: 1,
+        duration: opts.duration || 0.78,
+        stagger: opts.stagger ?? 0.085,
+        ease: 'power3.out',
+        clearProps: opts.clearProps || 'transform',
+        scrollTrigger: {
+          trigger: triggerEl,
+          start: opts.start || 'top 82%',
+          toggleActions: 'play none none none'
+        }
+      }
+    );
+  };
+
+  // Eyebrows across all department frames
+  document.querySelectorAll('.section-camera-frame:not(#hero) .section-eyebrow').forEach((eyebrow) => {
+    gsap.fromTo(eyebrow,
+      { opacity: 0, x: -16 },
+      {
+        opacity: 1,
+        x: 0,
+        duration: 0.65,
+        ease: 'power3.out',
+        clearProps: 'transform',
+        scrollTrigger: {
+          trigger: eyebrow,
+          start: 'top 88%',
+          toggleActions: 'play none none none'
+        }
+      }
+    );
+  });
+
+  // 02 / About texts, DSLR housing & metric tiles
+  revealGroup('#about', '#about .dslr-camera-body', { y: 26, scale: 0.97 }, { duration: 0.85, stagger: 0 });
+  revealGroup('#about', '#about .about-bio-lead, #about .about-bio-text', { y: 22 }, { stagger: 0.1 });
+  revealGroup('#about', '#about .spec-tile', { y: 24, scale: 0.96 }, { stagger: 0.08 });
+
+  // 03 / Work & 07 / Archive sliders (avoid setting transform on .film-frame managed by FilmStripSlider)
+  revealGroup('#work', '#work .film-strip-viewport, #work .slider-bottom-controls', { y: 24 }, { stagger: 0.12 });
+  revealGroup('#certifications', '#certifications .film-strip-viewport, #certifications .slider-bottom-controls', { y: 24 }, { stagger: 0.12 });
+
+  // 04 / Optics lens tiles
+  revealGroup('#skills', '#skills .tilt-metal-card', { y: 28, scale: 0.96 }, { duration: 0.72, stagger: 0.075 });
+
+  // 05 / Arcade console & tabs
+  revealGroup('#arcade', '#arcade .arcade-header-plate, #arcade .arcade-viewport', { y: 22 }, { stagger: 0.12 });
+  revealGroup('#arcade', '#arcade .arcade-tab-btn', { y: 12 }, { duration: 0.55, stagger: 0.06 });
+
+  // 06 / Leadership timeline cards & inner text lines
+  revealGroup('#leadership', '#leadership .timeline-node', { x: -16, y: 22 }, { duration: 0.8, stagger: 0.14 });
+
+  // 08 / Contact heading, subtext, shutter CTA & social pills
+  revealGroup('#contact', '#contact .contact-hero-heading, #contact .contact-subtext, #contact .contact-shutter-cta, #contact .contact-link-pill', { y: 24 }, { duration: 0.78, stagger: 0.09 });
 }
 
 /**
