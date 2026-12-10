@@ -246,14 +246,15 @@ export function initPortfolioChatbot() {
   }
 
   function navigateToSection(sectionId) {
-    const scrollTarget = sectionId === '#hero' ? 0 : document.querySelector(sectionId);
+    const el = sectionId === '#hero' ? null : document.querySelector(sectionId);
+    const scrollY = sectionId === '#hero' ? 0 : (el && typeof window.__getSectionScrollTop === 'function' ? window.__getSectionScrollTop(el) : el);
     window.__playShutterSound?.();
     if (window.__lenis) {
-      window.__lenis.scrollTo(scrollTarget, { duration: 1.15 });
-    } else if (scrollTarget === 0) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else if (scrollTarget) {
-      scrollTarget.scrollIntoView({ behavior: 'smooth' });
+      window.__lenis.scrollTo(scrollY, { duration: 1.15 });
+    } else if (typeof scrollY === 'number') {
+      window.scrollTo({ top: scrollY, behavior: 'smooth' });
+    } else if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
     }
     if (window.innerWidth <= 768) {
       closeDrawer();

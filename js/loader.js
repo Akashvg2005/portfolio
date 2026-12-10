@@ -38,7 +38,6 @@ function formatTimecodeFrames(totalFrames) {
 
 export function initLoader(onComplete) {
   const introEl = document.getElementById('cinematic-intro');
-  const skipBtn = document.getElementById('intro-skip-btn');
   const enterCueEl = document.getElementById('intro-enter-cue');
   const recalibrateBtn = document.getElementById('btn-recalibrate-optics');
   const coverSheet = document.getElementById('sections-cover-sheet');
@@ -794,13 +793,6 @@ export function initLoader(onComplete) {
     introEl.addEventListener('click', () => {
       dismissIntroToHero();
     });
-
-    if (skipBtn) {
-      skipBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        dismissIntroToHero();
-      });
-    }
 
     window.addEventListener('keydown', (e) => {
       if (introEl.style.display === 'none' || introEl.style.visibility === 'hidden' || isDismissing) return;

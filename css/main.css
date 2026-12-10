@@ -688,35 +688,7 @@ body:not(.site-entered) #viewfinder-cursor {
   }
 }
 
-/* Skip Intro Button */
-.intro-skip-btn {
-  position: absolute;
-  top: calc(var(--intro-bar-height) + 20px);
-  right: 28px;
-  z-index: 15;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  background: rgba(16, 17, 19, 0.7);
-  border: 1px solid var(--intro-border);
-  border-radius: 2px;
-  color: var(--intro-graphite);
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  cursor: pointer;
-  opacity: 0.78;
-  transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease, opacity 0.3s ease;
-}
-
-.intro-skip-btn:hover {
-  color: var(--intro-white);
-  border-color: var(--intro-silver);
-  background: rgba(26, 28, 32, 0.9);
-  opacity: 1;
-}
+/* Intro Waiting Prompt */
 
 /* ==========================================================================
    CINEMATIC ENTRY TRANSITION: Scroll-to-Enter (Optical Bloom-Through)
@@ -785,17 +757,15 @@ body:not(.site-entered) #viewfinder-cursor {
               opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
-/* Layer 2c: Role Line, Credits, Hairlines, Cue & Skip fade gently out */
+/* Layer 2c: Role Line, Credits, Hairlines & Cue fade gently out */
 .cinematic-intro.intro-dismissing .intro-role-line,
 .cinematic-intro.intro-dismissing .intro-credit-line,
 .cinematic-intro.intro-dismissing .intro-hairline,
 .cinematic-intro.intro-dismissing .intro-enter-cue,
-.cinematic-intro.intro-dismissing .intro-skip-btn,
 .cinematic-intro.intro-flowing .intro-role-line,
 .cinematic-intro.intro-flowing .intro-credit-line,
 .cinematic-intro.intro-flowing .intro-hairline,
-.cinematic-intro.intro-flowing .intro-enter-cue,
-.cinematic-intro.intro-flowing .intro-skip-btn {
+.cinematic-intro.intro-flowing .intro-enter-cue {
   opacity: 0 !important;
   transform: scale(0.92) translateY(18px) !important;
   filter: blur(8px) !important;
@@ -841,8 +811,7 @@ body:not(.site-entered) #viewfinder-cursor {
   .intro-char,
   .intro-credit-line,
   .intro-focus-reticle,
-  .intro-enter-cue,
-  .intro-skip-btn {
+  .intro-enter-cue {
     animation: none !important;
     opacity: 1 !important;
     filter: none !important;
@@ -1440,6 +1409,33 @@ body.exposed .fixed-side-telemetry {
   padding: 130px 32px 100px;
 }
 
+/* Rising Upward Cover-Sheet Stacking for Sections 02..08 (mirrors 01 -> 02 transition) */
+.section-camera-frame:not(#hero) {
+  position: sticky;
+  top: 0;
+  max-width: none;
+  min-height: 100vh;
+  padding: 120px max(32px, calc(50% - 608px)) 96px;
+  background-color: var(--bg-graphite);
+  box-shadow: 0 -32px 72px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(246, 247, 248, 0.14);
+}
+
+#about { z-index: 2; }
+#work { z-index: 3; }
+#skills { z-index: 4; }
+#arcade { z-index: 5; }
+#leadership { z-index: 6; }
+#certifications { z-index: 7; }
+#contact { z-index: 8; }
+
+body.theme-chrome .section-camera-frame:not(#hero) {
+  box-shadow: 0 -24px 60px rgba(10, 12, 16, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+}
+
+.section-camera-frame:not(#hero) .parallax-number {
+  right: max(28px, calc(50% - 612px));
+}
+
 /* Huge Parallax Background Section Number (01, 02...) */
 .parallax-number {
   position: absolute;
@@ -1868,13 +1864,12 @@ body.exposed .t-stage{opacity:1;transform:translateY(0);transition-delay:.16s}
 .t-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;background:rgba(12,13,16,.86);border-bottom:1px solid rgba(228,230,233,.14)}
 .t-dots{display:inline-flex;gap:6px}.t-dots span{width:8px;height:8px;border-radius:50%;background:#4e535c;border:1px solid rgba(228,230,233,.18)}
 .t-title{font-size:.68rem;letter-spacing:.14em;color:var(--text-slate);text-transform:uppercase}
-.t-skip,.t-chip{background:rgba(255,255,255,.04);border:1px solid rgba(228,230,233,.22);border-radius:3px;color:var(--text-silver);font-family:var(--font-mono);cursor:pointer}
-.t-skip{padding:3px 9px;font-size:.64rem;letter-spacing:.1em;text-transform:uppercase}
-.t-skip:hover,.t-skip:focus-visible,.t-lnk:focus-visible,.t-chip:focus-visible{border-color:var(--text-light-silver);color:var(--highlight-specular);outline:2px solid rgba(246,247,248,.55);outline-offset:2px}
+.t-chip{background:rgba(255,255,255,.04);border:1px solid rgba(228,230,233,.22);border-radius:3px;color:var(--text-silver);font-family:var(--font-mono);cursor:pointer;padding:5px 9px;font-size:.7rem;color:var(--text-light-silver)}
+.t-lnk:focus-visible,.t-chip:focus-visible{border-color:var(--text-light-silver);color:var(--highlight-specular);outline:2px solid rgba(246,247,248,.55);outline-offset:2px}
 .t-body{height:clamp(230px,34vh,320px);overflow-y:auto;padding:14px 16px 8px;font-size:.8rem;line-height:1.55;color:var(--text-silver);overscroll-behavior:contain}
 .t-cmd{margin-top:8px;color:var(--text-light-silver);font-weight:500}.t-ln{margin:2px 0;white-space:pre-wrap;word-break:break-word}
 .t-lnk{color:var(--highlight-specular);text-decoration:underline;text-underline-offset:3px}
-.t-chips{display:none;gap:6px;padding:8px 12px 4px;border-top:1px solid rgba(228,230,233,.1)}.t-chip{padding:5px 9px;font-size:.7rem;color:var(--text-light-silver)}
+.t-chips{display:none;gap:6px;padding:8px 12px 4px;border-top:1px solid rgba(228,230,233,.1)}
 .t-inrow{display:flex;align-items:center;gap:8px;padding:10px 16px 12px;border-top:1px solid rgba(228,230,233,.12);background:rgba(12,13,16,.52)}
 .t-prompt{flex-shrink:0;font-size:.78rem;color:var(--text-light-silver)}
 .t-inwrap{position:relative;flex:1 1 auto;display:flex;align-items:center}
@@ -3515,7 +3510,7 @@ body.theme-chrome .frame-tag {
    ========================================================================== */
 .camera-footer {
   position: relative;
-  z-index: 2;
+  z-index: 10;
   width: 100%;
   border-top: 1px solid var(--border-steel);
   background: #0f1012;
@@ -3803,8 +3798,13 @@ body.theme-chrome .frame-tag {
     font-size: 0.65rem;
   }
 
-  .section-camera-frame {
+  .section-camera-frame,
+  .section-camera-frame:not(#hero) {
     padding: 100px 20px 60px;
+  }
+
+  .section-camera-frame:not(#hero) .parallax-number {
+    right: 20px;
   }
 
   .arcade-viewport {
@@ -3852,6 +3852,7 @@ body.theme-chrome .frame-tag {
 /* Global Hardware Surface Transitions */
 body,
 .sections-cover-sheet,
+.section-camera-frame:not(#hero),
 .top-bar-nav,
 .tilt-metal-card,
 .spec-tile,

@@ -48,8 +48,9 @@ export function initScrollSystem() {
   // 2. Section Telemetry HUD Tracking (Side readout & Top Bar ISO/Shutter)
   initSideTelemetry();
 
-  // 2b. Keep sticky Hero height aligned across any viewport height
-  syncHeroStickyOffset();
+  // 2b. Keep sticky Hero and department sheets aligned across any viewport height
+  window.__getSectionScrollTop = getSectionScrollTop;
+  syncStickySections();
 
   // 3. Entrance Reveals & GSAP ScrollTriggers
   if (!prefersReducedMotion && typeof gsap !== 'undefined') {
@@ -84,17 +85,38 @@ export function initScrollSystem() {
   return lenis;
 }
 
-function syncHeroStickyOffset() {
-  const heroEl = document.getElementById('hero');
-  if (!heroEl) return;
+function getSectionScrollTop(targetEl) {
+  if (!targetEl || targetEl.id === 'hero') return 0;
+  const coverSheet = document.getElementById('sections-cover-sheet');
+  if (!coverSheet || !coverSheet.contains(targetEl)) {
+    return targetEl.getBoundingClientRect().top + window.scrollY;
+  }
+  let top = coverSheet.offsetTop;
+  for (const child of coverSheet.children) {
+    if (child === targetEl) break;
+    top += child.offsetHeight;
+  }
+  return top;
+}
 
-  function updateOffset() {
-    const overflowY = heroEl.offsetHeight - window.innerHeight;
-    heroEl.style.top = overflowY > 0 ? `${-overflowY}px` : '0px';
+function syncStickySections() {
+  const frames = Array.from(document.querySelectorAll('.section-camera-frame'));
+  if (frames.length === 0) return;
+
+  function updateOffsets() {
+    const vh = window.innerHeight;
+    frames.forEach((sec) => {
+      const overflowY = sec.offsetHeight - vh;
+      sec.style.top = overflowY > 0 ? `${-overflowY}px` : '0px';
+    });
   }
 
-  updateOffset();
-  window.addEventListener('resize', updateOffset, { passive: true });
+  updateOffsets();
+  window.addEventListener('resize', updateOffsets, { passive: true });
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(updateOffsets);
+    frames.forEach((sec) => ro.observe(sec));
+  }
 }
 
 function initSideTelemetry() {
@@ -184,14 +206,14 @@ function initSideTelemetry() {
       return;
     }
 
-    const focalLine = vh * 0.42;
+    const focalLine = vh * 0.45;
     let matchedId = null;
-    for (const sec of sections) {
-      const id = sec.getAttribute('data-section-id');
-      if (id === 'hero') continue;
+    // Reverse scan picks the highest stacked sheet that has slid upward past the focal line
+    for (let i = sections.length - 1; i >= 1; i--) {
+      const sec = sections[i];
       const rect = sec.getBoundingClientRect();
-      if (rect.top <= focalLine && rect.bottom >= focalLine) {
-        matchedId = id;
+      if (rect.top <= focalLine) {
+        matchedId = sec.getAttribute('data-section-id');
         break;
       }
     }
@@ -415,7 +437,7 @@ function initCardTilt() {
  */
 function initMagneticButtons() {
   const magnetics = document.querySelectorAll(
-    '.btn-magnetic, .btn-machined-silver, .intro-skip-btn, .hero-scroll-cue, .btn-arcade-shutter, .frame-link, .btn-label-swap'
+    '.btn-magnetic, .btn-machined-silver, .hero-scroll-cue, .btn-arcade-shutter, .frame-link, .btn-label-swap'
   );
   const radius = 60; // 60px pull radius
 
@@ -474,14 +496,11 @@ function initSmoothScrollLinks(lenis) {
         if (targetEl) {
           e.preventDefault();
           window.__playShutterSound?.();
-          // Sticky #hero lives at scroll top 0; scrolling to 0 reveals it cleanly beneath the cover sheet
-          const scrollTarget = targetId === '#hero' ? 0 : targetEl;
+          const scrollY = getSectionScrollTop(targetEl);
           if (lenis) {
-            lenis.scrollTo(scrollTarget, { duration: 1.2 });
-          } else if (scrollTarget === 0) {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lenis.scrollTo(scrollY, { duration: 1.2 });
           } else {
-            targetEl.scrollIntoView({ behavior: 'smooth' });
+            window.scrollTo({ top: scrollY, behavior: 'smooth' });
           }
         }
       }
