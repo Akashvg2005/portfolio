@@ -69,6 +69,12 @@ body {
   line-height: 1.6;
 }
 
+html.intro-locked,
+body.intro-locked {
+  overflow: hidden !important;
+  height: 100vh;
+}
+
 /* Hide native cursor only when custom viewfinder cursor is initialized on desktop */
 body.has-custom-cursor,
 body.has-custom-cursor a,
@@ -718,19 +724,19 @@ body:not(.site-entered) #viewfinder-cursor {
    The name zooms in towards the user, expanding and dissolving directly into the home page hero */
 .cinematic-intro.intro-dismissing .intro-name-wrap,
 .cinematic-intro.intro-flowing .intro-name-wrap {
-  transform: scale(2.6) translate3d(-6vw, -3vh, 120px) !important;
-  filter: blur(24px) brightness(1.8)
-    drop-shadow(0 0 35px rgba(220, 240, 255, 0.7)) !important;
+  transform: scale(1.85) translateZ(90px) !important;
+  filter: blur(22px) brightness(1.65)
+    drop-shadow(0 0 32px rgba(220, 240, 255, 0.55)) !important;
   opacity: 0 !important;
-  transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
-              filter 0.85s cubic-bezier(0.16, 1, 0.3, 1),
-              opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  transition: transform 0.82s cubic-bezier(0.16, 1, 0.3, 1),
+              filter 0.82s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.68s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
 @media (max-width: 768px) {
   .cinematic-intro.intro-dismissing .intro-name-wrap,
   .cinematic-intro.intro-flowing .intro-name-wrap {
-    transform: scale(2.1) translate3d(0, -3vh, 80px) !important;
+    transform: scale(1.55) translateZ(60px) !important;
   }
 }
 

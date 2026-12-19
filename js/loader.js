@@ -7,7 +7,7 @@
  *  - Lenis (Single shared smooth-scroll instance locked during intro, synced to GSAP ticker)
  */
 
-import { initIntro3D } from './intro-3d.js?v=20261219e';
+import { initIntro3D } from './intro-3d.js?v=20261219f';
 
 // Exact CSS cubic-bezier(x1, y1, x2, y2) solver for GSAP mattes
 function createCubicBezierEase(x1, y1, x2, y2) {
@@ -181,6 +181,23 @@ export function initLoader(onComplete) {
     } catch (_) {}
   }
 
+  function lockPageScroll() {
+    document.documentElement.classList.add('intro-locked');
+    document.body.classList.add('intro-locked');
+    window.scrollTo(0, 0);
+    lenis?.scrollTo(0, { immediate: true });
+    lenis?.stop();
+  }
+
+  function unlockPageScroll() {
+    document.documentElement.classList.remove('intro-locked');
+    document.body.classList.remove('intro-locked');
+    lenis?.start();
+    if (hasScrollTrigger) {
+      ScrollTrigger.refresh();
+    }
+  }
+
   // =========================================================================
   // 2. FAST-PATH: ?skipIntro=1
   // =========================================================================
@@ -190,7 +207,7 @@ export function initLoader(onComplete) {
     intro3D?.disposeSlate();
     intro3D?.pause();
     document.body.classList.add('exposed', 'site-entered');
-    lenis?.start();
+    unlockPageScroll();
     if (typeof onComplete === 'function') onComplete();
     setupReplayTrigger();
     return;
@@ -231,18 +248,10 @@ export function initLoader(onComplete) {
   }
 
   if (prefersReducedMotion) {
+    lockPageScroll();
     applyFinalStaticIntroState();
-    lenis?.start();
     bindInteractiveEntry();
     setupReplayTrigger();
-    window.addEventListener('scroll', () => {
-      if (window.scrollY > 12 && introEl.style.display !== 'none') {
-        document.body.classList.add('exposed', 'site-entered');
-        introEl.style.display = 'none';
-        introEl.setAttribute('aria-hidden', 'true');
-        if (typeof onComplete === 'function') onComplete();
-      }
-    }, { passive: true });
     return;
   }
 
@@ -261,8 +270,8 @@ export function initLoader(onComplete) {
     manuallyDismissed = false;
     isDismissing = false;
 
-    // Lock scrolling while intro timeline controls timing
-    lenis?.stop();
+    // Lock scrolling while intro overlay is active
+    lockPageScroll();
 
     intro3D?.ensureSlate();
     intro3D?.resume();
@@ -344,7 +353,6 @@ export function initLoader(onComplete) {
         timelineCompleted = true;
         intro3D?.disposeSlate();
         intro3D?.setBreatheAmplitude(0.032);
-        lenis?.start();
       }
     });
 
@@ -660,10 +668,10 @@ export function initLoader(onComplete) {
   }
 
   // =========================================================================
-  // 6. CLICK / SKIP ENTRY TRANSITION (Lands Cleanly on Sticky #hero)
+  // 6. SEAMLESS OPTICAL BLEND ENTRY TRANSITION (Always lands cleanly on #hero)
   // =========================================================================
   function dismissIntroToHero() {
-    if (isDismissing) return;
+    if (isDismissing || introEl.style.display === 'none') return;
     isDismissing = true;
     manuallyDismissed = true;
 
@@ -673,14 +681,23 @@ export function initLoader(onComplete) {
     }
     intro3D?.disposeSlate();
     intro3D?.setSoftRack(false);
-    intro3D?.pause();
+    intro3D?.setOpenAmount(0.95);
 
     if (rafParallaxId) {
       cancelAnimationFrame(rafParallaxId);
       rafParallaxId = null;
     }
 
+    // Hold scroll pinned at y = 0 while intro dissolves cleanly into sticky #hero
+    lockPageScroll();
+
     if (leaderOverlay) leaderOverlay.style.display = 'none';
+    if (hasGSAP) {
+      gsap.set(chars, { opacity: 1, x: 0, y: 0, scale: 1, rotateX: 0, rotateY: 0, filter: 'blur(0px) brightness(1)' });
+      gsap.set(nameWrap, { scale: 1, filter: 'none', opacity: 1 });
+      gsap.set(hairlines, { scaleX: 1, opacity: 1 });
+      if (roleLine) gsap.set(roleLine, { opacity: 0.85, y: 0 });
+    }
     if (titleFrame) titleFrame.style.transform = '';
     if (bgStage) bgStage.style.transform = '';
     if (bloom) bloom.style.transform = '';
@@ -688,100 +705,28 @@ export function initLoader(onComplete) {
     if (reticle) reticle.style.transform = '';
     if (canvas3D) canvas3D.style.transform = '';
 
+    introEl.style.opacity = '1';
+    introEl.style.visibility = 'visible';
     window.__playShutterSound?.();
 
-    document.body.classList.add('exposed', 'site-entered');
-    introEl.classList.add('intro-dismissing', 'intro-flowing');
-    lenis?.start();
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        document.body.classList.add('exposed', 'site-entered');
+        introEl.classList.add('intro-dismissing', 'intro-flowing');
+      });
+    });
 
     setTimeout(() => {
+      intro3D?.pause();
       introEl.style.display = 'none';
+      introEl.style.opacity = '';
+      introEl.style.visibility = '';
+      introEl.style.pointerEvents = '';
       introEl.setAttribute('aria-hidden', 'true');
       introEl.classList.remove('intro-dismissing', 'intro-flowing');
+      unlockPageScroll();
       if (typeof onComplete === 'function') onComplete();
-    }, 850);
-  }
-
-  // =========================================================================
-  // 7. SCROLLTRIGGER HANDOFF ACROSS FIRST VIEWPORT HEIGHT (NO GSAP PIN!)
-  // Drives openAmount, name focus blur & dolly distance smoothly with scrub: true
-  // =========================================================================
-  function setupScrollHandoff() {
-    if (!hasGSAP || !hasScrollTrigger || !coverSheet || prefersReducedMotion) return;
-    if (handoffTrigger) handoffTrigger.kill();
-
-    handoffTrigger = ScrollTrigger.create({
-      trigger: coverSheet,
-      start: 'top bottom',
-      end: 'top top',
-      scrub: true,
-      onUpdate: (self) => {
-        if (manuallyDismissed) {
-          if (self.progress >= 0.99) {
-            intro3D?.pause();
-          }
-          return;
-        }
-
-        const p = self.progress;
-
-        // Protect active 0.0s - 7.0s intro timeline when sitting at scrollY = 0
-        if (p <= 0.005) {
-          if (timelineCompleted && !isDismissing) {
-            document.body.classList.remove('exposed', 'site-entered');
-            introEl.style.opacity = '1';
-            introEl.style.visibility = 'visible';
-            introEl.style.pointerEvents = 'auto';
-            if (nameWrap) {
-              nameWrap.style.filter = 'none';
-              nameWrap.style.opacity = '1';
-              nameWrap.style.transform = 'scale(1)';
-            }
-            if (topMatte) topMatte.style.transform = 'translateY(0)';
-            if (bottomMatte) bottomMatte.style.transform = 'translateY(0)';
-            intro3D?.setOpenAmount(0.84);
-            intro3D?.setDolly(6.2);
-            intro3D?.resume();
-          }
-          return;
-        }
-
-        // Scroll seamlessly dissolves settled intro into #hero across the first viewport height
-        document.body.classList.add('exposed', 'site-entered');
-        if (introTimeline && !timelineCompleted) {
-          timelineCompleted = true;
-          introTimeline.progress(1);
-        }
-
-        // Scrub 3D aperture openAmount (0.84 -> 1.0) & dolly forward (6.2 -> 3.6)
-        intro3D?.setOpenAmount(0.84 + p * 0.16);
-        intro3D?.setDolly(6.2 - p * 2.6);
-
-        // Scrub foreground name blur & scale blend out
-        const blurPx = p * 32;
-        const nameOpacity = Math.max(0, 1 - p * 2.1);
-        if (nameWrap) {
-          nameWrap.style.filter = p > 0.01 ? `blur(${blurPx.toFixed(1)}px)` : 'none';
-          nameWrap.style.opacity = String(nameOpacity);
-          nameWrap.style.transform = `scale(${(1 + p * 1.35).toFixed(3)})`;
-        }
-
-        // Scrub mattes & intro container fade so #hero reveals cleanly beneath cover sheet
-        const introFade = Math.max(0, 1 - p * 2.3);
-        if (topMatte) topMatte.style.transform = `translateY(${(-p * 180).toFixed(1)}%)`;
-        if (bottomMatte) bottomMatte.style.transform = `translateY(${(p * 180).toFixed(1)}%)`;
-        introEl.style.opacity = String(introFade);
-        introEl.style.pointerEvents = p > 0.02 ? 'none' : 'auto';
-        introEl.style.visibility = introFade <= 0.01 ? 'hidden' : 'visible';
-
-        // Pause 3D render loop when cover sheet completely hides the canvas
-        if (p >= 0.99 || introFade <= 0.01) {
-          intro3D?.pause();
-        } else {
-          intro3D?.resume();
-        }
-      }
-    });
+    }, 840);
   }
 
   function bindInteractiveEntry() {
@@ -794,9 +739,33 @@ export function initLoader(onComplete) {
       dismissIntroToHero();
     });
 
+    let touchStartY = null;
+    introEl.addEventListener('wheel', (e) => {
+      if (introEl.style.display === 'none' || isDismissing) return;
+      e.preventDefault();
+      if (e.deltaY > 4) {
+        dismissIntroToHero();
+      }
+    }, { passive: false });
+
+    introEl.addEventListener('touchstart', (e) => {
+      touchStartY = e.touches?.[0]?.clientY ?? null;
+    }, { passive: true });
+
+    introEl.addEventListener('touchmove', (e) => {
+      if (introEl.style.display === 'none' || isDismissing) return;
+      if (touchStartY !== null && e.touches?.[0]) {
+        const dy = touchStartY - e.touches[0].clientY;
+        if (Math.abs(dy) > 14) {
+          e.preventDefault();
+          dismissIntroToHero();
+        }
+      }
+    }, { passive: false });
+
     window.addEventListener('keydown', (e) => {
       if (introEl.style.display === 'none' || introEl.style.visibility === 'hidden' || isDismissing) return;
-      if (e.key === 'Enter' || e.key === ' ' || e.code === 'Space' || e.key === 'ArrowDown' || e.key === 'PageDown') {
+      if (e.key === 'Enter' || e.key === ' ' || e.code === 'Space' || e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === 'Escape') {
         e.preventDefault();
         dismissIntroToHero();
       }
@@ -804,12 +773,11 @@ export function initLoader(onComplete) {
   }
 
   // =========================================================================
-  // 8. REPLAY TRIGGER ("• REPLAY INTRO" on #hero)
+  // 7. REPLAY TRIGGER ("• REPLAY INTRO" on #hero)
   // =========================================================================
   function setupReplayTrigger() {
     window.__replayCinematicShot = function () {
-      window.scrollTo({ top: 0, behavior: 'auto' });
-      lenis?.scrollTo(0, { immediate: true });
+      lockPageScroll();
       document.body.classList.remove('exposed', 'site-entered');
 
       introEl.style.display = 'flex';
@@ -826,7 +794,6 @@ export function initLoader(onComplete) {
 
       if (prefersReducedMotion) {
         applyFinalStaticIntroState();
-        lenis?.start();
         return;
       }
 
@@ -847,7 +814,6 @@ export function initLoader(onComplete) {
 
   // Boot standard sequence
   buildAndPlayTimeline();
-  setupScrollHandoff();
   bindInteractiveEntry();
   setupReplayTrigger();
 }
