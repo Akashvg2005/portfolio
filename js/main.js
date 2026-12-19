@@ -157,65 +157,160 @@ function initViewfinderSlideshow() {
   const dashes = document.querySelectorAll('.slide-dash-btn');
   const prevBtn = document.getElementById('slideshow-prev-btn');
   const nextBtn = document.getElementById('slideshow-next-btn');
-  const flash = document.getElementById('viewfinder-shutter-flash');
-  const counterEl = document.getElementById('dslr-frame-counter');
-  const shutterEl = document.getElementById('dslr-shutter-val');
-  const apertureEl = document.getElementById('dslr-aperture-val');
-  const isoEl = document.getElementById('dslr-iso-val');
-  const afReticleEl = document.getElementById('dslr-af-reticle');
+  const asciiCanvas = document.getElementById('portrait-ascii-canvas');
+  const asciiToggleBtn = document.getElementById('portrait-ascii-toggle');
 
   if (!slideshow || slides.length === 0) return;
 
-  const exifMeta = [
-    { shutter: '1/250', aperture: 'F2.0', iso: 'ISO 400' },
-    { shutter: '1/500', aperture: 'F2.8', iso: 'ISO 200' },
-    { shutter: '1/160', aperture: 'F1.4', iso: 'ISO 800' },
-    { shutter: '1/1000', aperture: 'F4.0', iso: 'ISO 100' },
-    { shutter: '1/320', aperture: 'F2.0', iso: 'ISO 200' }
-  ];
+  const ASCII_RAMP = " .'`^\",:;Il!i><~+_-?][}{1)(|\\/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
+  const COLS = 44;
+  const ROWS = 78;
+  const asciiCache = new Map();
+  const offCanvas = document.createElement('canvas');
+  offCanvas.width = COLS;
+  offCanvas.height = ROWS;
+  const offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
+  const aCtx = asciiCanvas ? asciiCanvas.getContext('2d') : null;
 
   let currentIndex = 0;
   let timer = null;
-  let isTransitioning = false;
+  let asciiModeOnly = false;
+  let hoverActive = false;
+  let hoverX = 0.5;
+  let hoverY = 0.4;
+  let dissolveAlpha = 0.85;
+  let dissolveRaf = null;
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  function syncDslrOsd(idx) {
-    const meta = exifMeta[idx % exifMeta.length];
-    if (counterEl) counterEl.textContent = `100-000${idx + 1}`;
-    if (shutterEl) shutterEl.textContent = meta.shutter;
-    if (apertureEl) apertureEl.textContent = meta.aperture;
-    if (isoEl) isoEl.textContent = meta.iso;
-    if (afReticleEl) {
-      afReticleEl.classList.add('is-locking');
-      setTimeout(() => afReticleEl.classList.remove('is-locking'), 280);
+  function sampleImageGrid(imgEl) {
+    if (!imgEl || !offCtx || !imgEl.complete || imgEl.naturalWidth === 0) return null;
+    if (asciiCache.has(imgEl.src)) return asciiCache.get(imgEl.src);
+
+    const nw = imgEl.naturalWidth;
+    const nh = imgEl.naturalHeight;
+    const targetAspect = COLS / ROWS; // 9:16
+    const srcAspect = nw / nh;
+
+    let sx = 0, sy = 0, sw = nw, sh = nh;
+    if (srcAspect > targetAspect) {
+      sw = nh * targetAspect;
+      sx = (nw - sw) * 0.5;
+    } else {
+      sh = nw / targetAspect;
+      sy = (nh - sh) * 0.22; // matches object-position: center 22%
+    }
+
+    offCtx.clearRect(0, 0, COLS, ROWS);
+    offCtx.drawImage(imgEl, sx, sy, sw, sh, 0, 0, COLS, ROWS);
+    const data = offCtx.getImageData(0, 0, COLS, ROWS).data;
+
+    const cells = new Array(COLS * ROWS);
+    for (let i = 0; i < COLS * ROWS; i++) {
+      const idx = i * 4;
+      const lum = (0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2]) / 255;
+      const boosted = Math.max(0, Math.min(1, (lum - 0.1) * 1.25));
+      const ch = ASCII_RAMP[Math.floor(boosted * (ASCII_RAMP.length - 1))];
+      cells[i] = { ch, b: boosted };
+    }
+    asciiCache.set(imgEl.src, cells);
+    return cells;
+  }
+
+  function drawAsciiFrame(mixStrength) {
+    if (!asciiCanvas || !aCtx) return;
+    const rect = slideshow.getBoundingClientRect();
+    const w = Math.max(180, Math.round(rect.width));
+    const h = Math.max(320, Math.round(rect.height));
+    if (asciiCanvas.width !== w || asciiCanvas.height !== h) {
+      asciiCanvas.width = w;
+      asciiCanvas.height = h;
+    }
+
+    aCtx.clearRect(0, 0, w, h);
+    const activeImg = slides[currentIndex]?.querySelector('img');
+    const grid = sampleImageGrid(activeImg);
+    if (!grid) return;
+
+    const cellW = w / COLS;
+    const cellH = h / ROWS;
+    aCtx.font = `600 ${Math.max(6, Math.floor(cellH * 0.92))}px "IBM Plex Mono", monospace`;
+    aCtx.textBaseline = 'top';
+
+    const bgOpacity = asciiModeOnly ? 0.92 : Math.min(0.86, mixStrength * 0.72);
+    if (bgOpacity > 0.04) {
+      aCtx.fillStyle = `rgba(10, 11, 14, ${bgOpacity.toFixed(3)})`;
+      aCtx.fillRect(0, 0, w, h);
+    }
+
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const cell = grid[r * COLS + c];
+        if (cell.ch === ' ' && !asciiModeOnly) continue;
+
+        let alpha = asciiModeOnly ? 0.25 + cell.b * 0.75 : mixStrength * (0.2 + cell.b * 0.8);
+        if (!asciiModeOnly && hoverActive) {
+          const dx = (c + 0.5) / COLS - hoverX;
+          const dy = ((r + 0.5) / ROWS - hoverY) * (ROWS / COLS);
+          const dist = Math.hypot(dx, dy);
+          if (dist < 0.28) {
+            const spot = 1 - dist / 0.28;
+            alpha = Math.max(alpha, spot * (0.35 + cell.b * 0.65));
+          }
+        }
+        if (alpha < 0.04) continue;
+
+        const shade = Math.round(145 + cell.b * 108);
+        aCtx.fillStyle = `rgba(${shade}, ${shade + 2}, ${Math.min(255, shade + 5)}, ${alpha.toFixed(3)})`;
+        aCtx.fillText(cell.ch, c * cellW, r * cellH);
+      }
     }
   }
 
-  function goToSlide(index) {
-    if (isTransitioning || index === currentIndex) return;
-    isTransitioning = true;
-
-    // Optical Shutter Flash / Curtain Wipe
-    if (flash) {
-      flash.classList.add('flashing');
+  function triggerAsciiDissolve() {
+    if (dissolveRaf) cancelAnimationFrame(dissolveRaf);
+    if (prefersReduced) {
+      drawAsciiFrame(asciiModeOnly ? 1 : 0.14);
+      return;
     }
-    window.__playShutterSound?.();
 
-    // Outgoing slide
+    const start = performance.now();
+    const duration = 950;
+    const step = (now) => {
+      const p = Math.min(1, (now - start) / duration);
+      // Dissolve smoothly from vibrant ASCII render (0.95) down to subtle ambient matrix (0.11)
+      dissolveAlpha = asciiModeOnly ? 1 : 0.95 - p * 0.84;
+      drawAsciiFrame(dissolveAlpha);
+      if (p < 1) {
+        dissolveRaf = requestAnimationFrame(step);
+      } else {
+        dissolveRaf = null;
+      }
+    };
+    dissolveRaf = requestAnimationFrame(step);
+  }
+
+  slides.forEach((slide, idx) => {
+    const img = slide.querySelector('img');
+    if (img && !img.complete) {
+      img.addEventListener('load', () => {
+        if (idx === currentIndex) drawAsciiFrame(asciiModeOnly ? 1 : dissolveAlpha);
+      }, { once: true });
+    }
+  });
+
+  function goToSlide(index) {
+    const nextIdx = (index + slides.length) % slides.length;
+    if (nextIdx === currentIndex) return;
+
+    window.__playShutterSound?.();
     slides[currentIndex].classList.remove('active');
     if (dashes[currentIndex]) dashes[currentIndex].classList.remove('active');
 
-    currentIndex = (index + slides.length) % slides.length;
-    syncDslrOsd(currentIndex);
+    currentIndex = nextIdx;
+    slides[currentIndex].classList.add('active');
+    if (dashes[currentIndex]) dashes[currentIndex].classList.add('active');
 
-    // Incoming slide with scale and exposure reveal
-    setTimeout(() => {
-      slides[currentIndex].classList.add('active');
-      if (dashes[currentIndex]) dashes[currentIndex].classList.add('active');
-      if (flash) flash.classList.remove('flashing');
-      setTimeout(() => {
-        isTransitioning = false;
-      }, 300);
-    }, 110);
+    triggerAsciiDissolve();
   }
 
   function nextSlide() {
@@ -228,7 +323,7 @@ function initViewfinderSlideshow() {
 
   function startTimer() {
     stopTimer();
-    timer = setInterval(nextSlide, 4500);
+    timer = setInterval(nextSlide, 4200);
   }
 
   function stopTimer() {
@@ -251,6 +346,18 @@ function initViewfinderSlideshow() {
     });
   }
 
+  if (asciiToggleBtn) {
+    asciiToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      asciiModeOnly = !asciiModeOnly;
+      asciiToggleBtn.classList.toggle('is-active', asciiModeOnly);
+      asciiToggleBtn.setAttribute('aria-pressed', String(asciiModeOnly));
+      slideshow.classList.toggle('is-ascii-only', asciiModeOnly);
+      window.__playRatchetClick?.();
+      drawAsciiFrame(asciiModeOnly ? 1 : 0.11);
+    });
+  }
+
   dashes.forEach((dash) => {
     dash.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -260,16 +367,30 @@ function initViewfinderSlideshow() {
     });
   });
 
-  // Clicking on the viewfinder image advances to next frame
+  // Clicking on the portrait crossfades to next frame
   slideshow.addEventListener('click', () => {
     nextSlide();
     startTimer();
   });
 
-  // Pause on hover
-  slideshow.addEventListener('mouseenter', stopTimer);
-  slideshow.addEventListener('mouseleave', startTimer);
+  // Live cursor ASCII lens spotlight & hover pause
+  slideshow.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const rect = slideshow.getBoundingClientRect();
+    hoverActive = true;
+    hoverX = (e.clientX - rect.left) / Math.max(1, rect.width);
+    hoverY = (e.clientY - rect.top) / Math.max(1, rect.height);
+    if (!dissolveRaf) drawAsciiFrame(asciiModeOnly ? 1 : 0.11);
+  }, { passive: true });
 
+  slideshow.addEventListener('mouseenter', stopTimer);
+  slideshow.addEventListener('mouseleave', () => {
+    hoverActive = false;
+    if (!dissolveRaf) drawAsciiFrame(asciiModeOnly ? 1 : 0.11);
+    startTimer();
+  });
+
+  triggerAsciiDissolve();
   startTimer();
 }
 
