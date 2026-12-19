@@ -7,7 +7,7 @@
  *  - Lenis (Single shared smooth-scroll instance locked during intro, synced to GSAP ticker)
  */
 
-import { initIntro3D } from './intro-3d.js?v=20261219f';
+import { initIntro3D } from './intro-3d.js?v=20261219g';
 
 // Exact CSS cubic-bezier(x1, y1, x2, y2) solver for GSAP mattes
 function createCubicBezierEase(x1, y1, x2, y2) {
@@ -98,7 +98,6 @@ export function initLoader(onComplete) {
   const titleFrame = document.getElementById('intro-title-frame');
   const nameWrap = document.getElementById('intro-name-wrap');
   const titleName = document.getElementById('intro-title-name');
-  const nameReflection = document.getElementById('intro-name-reflection');
   const chars = introEl.querySelectorAll('.intro-char');
   const primaryChars = introEl.querySelectorAll('.intro-name-line-primary .intro-char');
   const secondaryChars = introEl.querySelectorAll('.intro-name-line-secondary .intro-char');
@@ -226,9 +225,6 @@ export function initLoader(onComplete) {
       c.style.filter = 'none';
       c.style.transform = 'none';
     });
-    if (nameReflection) {
-      nameReflection.style.opacity = '0.42';
-    }
     hairlines.forEach((h) => {
       h.style.opacity = '1';
       h.style.transform = 'scaleX(1)';
@@ -331,7 +327,6 @@ export function initLoader(onComplete) {
       });
     });
 
-    if (nameReflection) gsap.set(nameReflection, { opacity: 0, y: 10 });
     if (bloom) gsap.set(bloom, { opacity: 0, scale: 0.55 });
     if (transparentGlow) gsap.set(transparentGlow, { opacity: 0, scale: 0.45 });
     gsap.set(hairlines, { scaleX: 0, opacity: 0 });
@@ -558,15 +553,6 @@ export function initLoader(onComplete) {
       stagger: 0.08,
       ease: 'power3.out'
     }, 3.22);
-
-    if (nameReflection) {
-      introTimeline.to(nameReflection, {
-        opacity: 0.45,
-        y: 0,
-        duration: 0.95,
-        ease: 'power2.out'
-      }, 3.65);
-    }
 
     // 4.58s (0.4s after name settles): Italic role line fades gently in
     if (roleLine) {

@@ -12,12 +12,12 @@
  * - Synthesized mechanical shutter sound (Web Audio API)
  */
 
-import { initLoader } from './loader.js?v=20261219f';
-import { initCursor } from './cursor.js?v=20261219f';
-import { initSliders } from './slider.js?v=20261219f';
-import { initScrollSystem } from './scroll.js?v=20261219f';
-import { initPortfolioChatbot } from './chatbot.js?v=20261219f';
-import { initHeroTerminal } from './terminal.js?v=20261219f';
+import { initLoader } from './loader.js?v=20261219g';
+import { initCursor } from './cursor.js?v=20261219g';
+import { initSliders } from './slider.js?v=20261219g';
+import { initScrollSystem } from './scroll.js?v=20261219g';
+import { initPortfolioChatbot } from './chatbot.js?v=20261219g';
+import { initHeroTerminal } from './terminal.js?v=20261219g';
 
 document.addEventListener('DOMContentLoaded', () => {
   // 1. Procedural Film Grain Overlay

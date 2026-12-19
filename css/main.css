@@ -439,7 +439,7 @@ body:not(.site-entered) #viewfinder-cursor {
   filter: none !important;
 }
 
-/* Volumetric Cinematic Lens Bloom (Pure pre-feathered radial gradient — zero blur pass overhead) */
+/* Volumetric Cinematic Lens Bloom (Pure pre-feathered radial gradient — starts hidden until title reveal) */
 .intro-lens-bloom {
   position: absolute;
   top: 50%;
@@ -449,17 +449,17 @@ body:not(.site-entered) #viewfinder-cursor {
   transform: translate(-50%, -50%) translateZ(-15px);
   background: radial-gradient(
     ellipse at center,
-    rgba(220, 235, 255, 0.14) 0%,
-    rgba(180, 210, 245, 0.06) 42%,
+    rgba(220, 235, 255, 0.1) 0%,
+    rgba(180, 210, 245, 0.04) 42%,
     transparent 76%
   );
   border-radius: 50%;
   pointer-events: none;
   z-index: 1;
-  opacity: 0.72;
+  opacity: 0;
 }
 
-/* Luminous Transparent Atmospheric Glow Envelope (Pure radial falloff — zero GPU blur pass) */
+/* Luminous Transparent Atmospheric Glow Envelope (starts hidden until 2.35s reveal) */
 .intro-transparent-glow {
   position: absolute;
   top: 50%;
@@ -469,14 +469,14 @@ body:not(.site-entered) #viewfinder-cursor {
   transform: translate(-50%, -50%) translateZ(6px);
   background: radial-gradient(
     ellipse at center,
-    rgba(230, 242, 255, 0.22) 0%,
-    rgba(195, 222, 255, 0.11) 38%,
+    rgba(230, 242, 255, 0.14) 0%,
+    rgba(195, 222, 255, 0.06) 38%,
     transparent 75%
   );
   border-radius: 50%;
   pointer-events: none;
   z-index: 1;
-  opacity: 0.85;
+  opacity: 0;
 }
 
 /* "Akash / V G" Engraved Cinema Title Font (Cinzel + Liquid Chrome Reflections) */
@@ -495,10 +495,8 @@ body:not(.site-entered) #viewfinder-cursor {
   z-index: 2;
   transform: translateZ(24px);
 
-  /* Crisp 2-pass machined bevel & studio halo */
-  filter:
-    drop-shadow(-1px -1.5px 0px rgba(255, 255, 255, 0.72))
-    drop-shadow(0 8px 14px rgba(0, 0, 0, 0.92));
+  /* Crisp metallic top-edge bevel without heavy drop-shadow underneath */
+  filter: drop-shadow(-0.8px -1px 0px rgba(255, 255, 255, 0.62));
 
   will-change: transform, opacity;
 }
@@ -558,43 +556,6 @@ body:not(.site-entered) #viewfinder-cursor {
 @keyframes nameLightSweep {
   0% { background-position: 140% 0; }
   48%, 100% { background-position: -140% 0; }
-}
-
-/* Optical Dark-Glass Floor Reflection Underneath Name */
-.intro-name-reflection {
-  position: absolute;
-  top: 86%;
-  left: 50%;
-  transform: translateX(-50%) scaleY(-0.42) skewX(-5deg);
-  transform-origin: top center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  font-family: 'Cinzel', 'Trajan Pro', Georgia, serif;
-  font-weight: 600;
-  text-align: center;
-  white-space: nowrap;
-  pointer-events: none;
-  z-index: 1;
-  opacity: 0;
-  filter: blur(1.4px);
-  color: rgba(228, 232, 240, 0.34);
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.12) 45%, transparent 82%);
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.12) 45%, transparent 82%);
-  will-change: opacity, transform;
-}
-
-.intro-reflect-primary {
-  font-size: clamp(4.2rem, min(11.5vw, 20vh), 14.5rem);
-  line-height: 0.94;
-  letter-spacing: 0.09em;
-}
-
-.intro-reflect-secondary {
-  font-size: clamp(1.85rem, min(4.6vw, 8.2vh), 5.4rem);
-  line-height: 1.08;
-  letter-spacing: 0.28em;
-  margin-top: 0.1em;
 }
 
 /* Subtle Optical Rim Glow Ring Behind Name */
