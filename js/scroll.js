@@ -80,6 +80,9 @@ export function initScrollSystem() {
 
   if (typeof ScrollTrigger !== 'undefined') {
     ScrollTrigger.refresh();
+    window.addEventListener('load', () => {
+      ScrollTrigger.refresh();
+    }, { once: true });
   }
 
   return lenis;
