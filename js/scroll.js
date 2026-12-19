@@ -135,9 +135,9 @@ function initSideTelemetry() {
     about: { dialIndex: 1, index: '02', label: 'VIEWFINDER', telemetry: 'ISO 200 · 1/125s · f/2.0' },
     work: { dialIndex: 2, index: '03', label: 'PORTFOLIO', telemetry: 'ISO 400 · 1/500s · f/2.8' },
     skills: { dialIndex: 3, index: '04', label: 'OPTICS', telemetry: 'ISO 100 · 1/1000s · f/1.4' },
-    arcade: { dialIndex: 4, index: '05', label: 'ARCADE', telemetry: 'ISO 800 · 1/60s · f/1.2' },
-    leadership: { dialIndex: 5, index: '06', label: 'EXPERIENCE', telemetry: 'ISO 400 · 1/250s · f/2.0' },
-    certifications: { dialIndex: 6, index: '07', label: 'ARCHIVE', telemetry: 'ISO 100 · 1/60s · f/4.0' },
+    arcade: { dialIndex: 6, index: '07', label: 'ARCADE', telemetry: 'ISO 800 · 1/60s · f/1.2' },
+    leadership: { dialIndex: 4, index: '05', label: 'EXPERIENCE', telemetry: 'ISO 400 · 1/250s · f/2.0' },
+    certifications: { dialIndex: 5, index: '06', label: 'ARCHIVE', telemetry: 'ISO 100 · 1/60s · f/4.0' },
     contact: { dialIndex: 7, index: '08', label: 'SHUTTER', telemetry: 'ISO 1600 · 1/30s · f/1.4' },
   };
 
@@ -483,19 +483,19 @@ function initScrollAnimations() {
   revealGroup('#about', '#about .about-bio-lead, #about .about-bio-text', { y: 22 }, { stagger: 0.1 });
   revealGroup('#about', '#about .spec-tile', { y: 24, scale: 0.96 }, { stagger: 0.08 });
 
-  // 03 / Work & 07 / Archive sliders (avoid setting transform on .film-frame managed by FilmStripSlider)
+  // 03 / Work & 06 / Archive sliders (avoid setting transform on .film-frame managed by FilmStripSlider)
   revealGroup('#work', '#work .film-strip-viewport, #work .slider-bottom-controls', { y: 24 }, { stagger: 0.12 });
   revealGroup('#certifications', '#certifications .film-strip-viewport, #certifications .slider-bottom-controls', { y: 24 }, { stagger: 0.12 });
 
   // 04 / Optics lens tiles
   revealGroup('#skills', '#skills .tilt-metal-card', { y: 28, scale: 0.96 }, { duration: 0.72, stagger: 0.075 });
 
-  // 05 / Arcade console & tabs
+  // 05 / Leadership timeline cards & inner text lines
+  revealGroup('#leadership', '#leadership .timeline-node', { x: -16, y: 22 }, { duration: 0.8, stagger: 0.14 });
+
+  // 07 / Arcade console & tabs
   revealGroup('#arcade', '#arcade .arcade-header-plate, #arcade .arcade-viewport', { y: 22 }, { stagger: 0.12 });
   revealGroup('#arcade', '#arcade .arcade-tab-btn', { y: 12 }, { duration: 0.55, stagger: 0.06 });
-
-  // 06 / Leadership timeline cards & inner text lines
-  revealGroup('#leadership', '#leadership .timeline-node', { x: -16, y: 22 }, { duration: 0.8, stagger: 0.14 });
 
   // 08 / Contact heading, subtext, shutter CTA & social pills
   revealGroup('#contact', '#contact .contact-hero-heading, #contact .contact-subtext, #contact .contact-shutter-cta, #contact .contact-link-pill', { y: 24 }, { duration: 0.78, stagger: 0.09 });

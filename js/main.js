@@ -395,7 +395,7 @@ function initViewfinderSlideshow() {
 }
 
 /**
- * MACHINED GAME CENTRE ("05 / ARCADE")
+ * MACHINED GAME CENTRE ("07 / ARCADE")
  * Hosts two retro-hardware camera games:
  *  1. The Decisive Shutter (Reflex / Timing)
  *  2. Halide Runner (Canvas Optical Dodger)

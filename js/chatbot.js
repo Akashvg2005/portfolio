@@ -702,7 +702,7 @@ export function initPortfolioChatbot() {
         case 'arcade': {
           const games = PORTFOLIO_KB.arcade.map((g, i) => `0${i + 1}. ${g.name} — ${g.desc}`).join('\n');
           parts.push(
-            `Looking for something fun? Section 05 has a playable Camera Hardware Arcade built right into the site:\n\n${games}\n\nFocus Puller and Rangefinder Snipe are especially addictive!`
+            `Looking for something fun? Section 07 has a playable Camera Hardware Arcade built right into the site:\n\n${games}\n\nFocus Puller and Rangefinder Snipe are especially addictive!`
           );
           addAction({ label: 'Play the Arcade', type: 'scroll', target: '#arcade' });
           break;
@@ -897,7 +897,7 @@ export function initPortfolioChatbot() {
         prompt: 'Why should we hire Akash?'
       },
       {
-        text: 'Did you know Section 05 has 4 playable camera mini-games?',
+        text: 'Did you know Section 07 has 4 playable camera mini-games?',
         cta: 'Check Arcade',
         prompt: 'Tell me about the arcade games'
       }

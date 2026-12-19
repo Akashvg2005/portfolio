@@ -1430,20 +1430,20 @@ body.exposed .fixed-side-telemetry {
   font-size: clamp(2.1rem, 3.6vw, 3.2rem);
 }
 
-#about, #skills, #leadership, #contact {
+#about, #skills, #certifications, #contact {
   background-color: #121316;
 }
 
-#work, #arcade, #certifications {
+#work, #leadership, #arcade {
   background-color: #181a1f;
 }
 
 #about { z-index: 2; }
 #work { z-index: 3; }
 #skills { z-index: 4; }
-#arcade { z-index: 5; }
-#leadership { z-index: 6; }
-#certifications { z-index: 7; }
+#leadership { z-index: 5; }
+#certifications { z-index: 6; }
+#arcade { z-index: 7; }
 #contact { z-index: 8; }
 
 .section-cover-scrim {
@@ -1459,14 +1459,14 @@ body.exposed .fixed-side-telemetry {
 
 body.theme-chrome #about,
 body.theme-chrome #skills,
-body.theme-chrome #leadership,
+body.theme-chrome #certifications,
 body.theme-chrome #contact {
   background-color: #E8EBEF;
 }
 
 body.theme-chrome #work,
-body.theme-chrome #arcade,
-body.theme-chrome #certifications {
+body.theme-chrome #leadership,
+body.theme-chrome #arcade {
   background-color: #DCE0E7;
 }
 
