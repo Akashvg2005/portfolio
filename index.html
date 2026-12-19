@@ -427,69 +427,114 @@
       </div>
 
       <div class="about-grid">
-        <!-- Viewfinder Framed Portrait (9:16 Monochrome + Live ASCII Matrix) -->
-        <div class="viewfinder-portrait-frame">
-          <span class="viewfinder-bracket-tl" aria-hidden="true"></span>
-          <span class="viewfinder-bracket-tr" aria-hidden="true"></span>
-          <span class="viewfinder-bracket-bl" aria-hidden="true"></span>
-          <span class="viewfinder-bracket-br" aria-hidden="true"></span>
-
-          <div class="curtain-reveal-box" id="viewfinder-curtain-box">
-            <div class="silver-curtain"></div>
-
-            <!-- Automated & Interactive Fade-In/Out Slideshow (5 Monochrome Frames) -->
-            <div class="viewfinder-slideshow" id="viewfinder-slideshow">
-              <div class="slideshow-slide active" data-slide-index="0">
-                <img src="assets/images/akash-cinematographer.jpg" alt="Akash V G — Cinematographer"
-                  class="portrait-image" loading="lazy" />
-              </div>
-              <div class="slideshow-slide" data-slide-index="1">
-                <img src="assets/images/akash-portrait-monument.jpg" alt="Akash V G" class="portrait-image"
-                  loading="lazy" />
-              </div>
-              <div class="slideshow-slide" data-slide-index="2">
-                <img src="assets/images/akash-portrait-urban.jpg" alt="Akash V G" class="portrait-image"
-                  loading="lazy" />
-              </div>
-              <div class="slideshow-slide" data-slide-index="3">
-                <img src="assets/images/akash-mountains.jpg" alt="Akash V G" class="portrait-image" loading="lazy" />
-              </div>
-              <div class="slideshow-slide" data-slide-index="4">
-                <img src="assets/images/akash-coastal.jpg" alt="Akash V G" class="portrait-image" loading="lazy" />
-              </div>
-
-              <!-- Live Monochrome ASCII Art Matrix Layer -->
-              <canvas id="portrait-ascii-canvas" class="portrait-ascii-canvas" aria-hidden="true"></canvas>
+        <!-- DSLR Rear Camera Housing & Live-View LCD Monitor -->
+        <div class="viewfinder-portrait-frame dslr-camera-body">
+          <!-- DSLR Eyepiece Prism Crown & Top Mode Trim -->
+          <div class="dslr-top-deck" aria-hidden="true">
+            <div class="dslr-eyepiece-housing">
+              <span class="dslr-eyepiece-glass"></span>
             </div>
+            <div class="dslr-deck-status">
+              <span class="dslr-live-dot"></span>
+              <span>PLAYBACK // 35mm MONITOR</span>
+            </div>
+            <div class="dslr-dial-knobs">
+              <span></span><span></span>
+            </div>
+          </div>
 
-            <!-- Minimalist Camera Telemetry HUD (No Image Names) -->
-            <div class="viewfinder-overlay-hud">
-              <div class="hud-top-row">
-                <span>REC &bull; 24FPS</span>
-                <span>B&amp;W &bull; 9:16</span>
+          <!-- Recessed DSLR LCD Glass Screen -->
+          <div class="dslr-lcd-bezel">
+            <div class="curtain-reveal-box" id="viewfinder-curtain-box">
+              <div class="silver-curtain"></div>
+
+              <!-- Automated & Interactive Camera Shutter Slideshow (5 Frames) -->
+              <div class="viewfinder-slideshow" id="viewfinder-slideshow">
+                <div class="slideshow-slide active" data-slide-index="0">
+                  <img src="assets/images/akash-cinematographer.jpg" alt="Akash V G — Cinematographer"
+                    class="portrait-image" loading="lazy" />
+                </div>
+                <div class="slideshow-slide" data-slide-index="1">
+                  <img src="assets/images/akash-portrait-monument.jpg" alt="Akash V G" class="portrait-image"
+                    loading="lazy" />
+                </div>
+                <div class="slideshow-slide" data-slide-index="2">
+                  <img src="assets/images/akash-portrait-urban.jpg" alt="Akash V G" class="portrait-image"
+                    loading="lazy" />
+                </div>
+                <div class="slideshow-slide" data-slide-index="3">
+                  <img src="assets/images/akash-mountains.jpg" alt="Akash V G" class="portrait-image" loading="lazy" />
+                </div>
+                <div class="slideshow-slide" data-slide-index="4">
+                  <img src="assets/images/akash-coastal.jpg" alt="Akash V G" class="portrait-image" loading="lazy" />
+                </div>
+
+                <!-- Optical Shutter Flash Overlay -->
+                <div class="viewfinder-shutter-flash" id="viewfinder-shutter-flash"></div>
               </div>
-              <div class="hud-bottom-row">
-                <span>SHUTTER: 1/50s</span>
-                <span>35mm FILM &bull; KERALA</span>
+
+              <!-- DSLR Rule-of-Thirds Grid & Center AF Focus Box -->
+              <div class="dslr-lcd-grid" aria-hidden="true">
+                <div class="dslr-af-reticle" id="dslr-af-reticle">
+                  <span class="af-c af-tl"></span>
+                  <span class="af-c af-tr"></span>
+                  <span class="af-c af-bl"></span>
+                  <span class="af-c af-br"></span>
+                  <span class="af-dot"></span>
+                </div>
+              </div>
+
+              <!-- DSLR On-Screen Display (OSD) Telemetry Overlay (No Image Names) -->
+              <div class="viewfinder-overlay-hud dslr-osd">
+                <div class="dslr-osd-top">
+                  <div class="dslr-osd-group">
+                    <span class="dslr-mode-badge">M</span>
+                    <span>AF-C</span>
+                    <span>RAW+L</span>
+                  </div>
+                  <div class="dslr-osd-group">
+                    <span id="dslr-frame-counter">100-0001</span>
+                    <span class="dslr-battery" title="Battery 94%"><i></i></span>
+                  </div>
+                </div>
+
+                <div class="dslr-osd-bottom">
+                  <span id="dslr-shutter-val">1/250</span>
+                  <span id="dslr-aperture-val">F2.0</span>
+                  <span class="dslr-meter" aria-hidden="true">-2&middot;&middot;1&middot;&middot;&#9662;&middot;&middot;1&middot;&middot;+2</span>
+                  <span id="dslr-iso-val">ISO 400</span>
+                  <svg class="dslr-histogram" width="38" height="14" viewBox="0 0 38 14" aria-hidden="true">
+                    <path d="M1 13 L4 13 L7 9 L10 11 L13 5 L16 7 L19 2 L22 6 L25 9 L28 4 L31 10 L34 12 L37 13 Z"
+                      fill="rgba(246, 247, 248, 0.35)" stroke="rgba(246, 247, 248, 0.78)" stroke-width="0.9" />
+                  </svg>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- Frame Progress Controls & ASCII Mode Toggle -->
-          <div class="slideshow-progress-bar" aria-label="Slideshow Controls">
-            <button type="button" class="slideshow-arrow-btn prev" id="slideshow-prev-btn"
-              aria-label="Previous Frame">&lsaquo;</button>
-            <div class="slideshow-dashes">
-              <button type="button" class="slide-dash-btn active" data-dash-index="0" aria-label="Slide 1"></button>
-              <button type="button" class="slide-dash-btn" data-dash-index="1" aria-label="Slide 2"></button>
-              <button type="button" class="slide-dash-btn" data-dash-index="2" aria-label="Slide 3"></button>
-              <button type="button" class="slide-dash-btn" data-dash-index="3" aria-label="Slide 4"></button>
-              <button type="button" class="slide-dash-btn" data-dash-index="4" aria-label="Slide 5"></button>
+          <!-- DSLR Rear Hardware Button Deck -->
+          <div class="dslr-controls-deck">
+            <div class="dslr-hw-labels" aria-hidden="true">
+              <span class="dslr-keycap">MENU</span>
+              <span class="dslr-keycap">INFO</span>
             </div>
-            <button type="button" class="ascii-toggle-btn" id="portrait-ascii-toggle" aria-pressed="false"
-              title="Toggle Pure ASCII Art View">ASCII</button>
-            <button type="button" class="slideshow-arrow-btn next" id="slideshow-next-btn"
-              aria-label="Next Frame">&rsaquo;</button>
+            <div class="slideshow-progress-bar" aria-label="Slideshow Controls">
+              <button type="button" class="slideshow-arrow-btn prev" id="slideshow-prev-btn"
+                aria-label="Previous Frame">&lsaquo;</button>
+              <div class="slideshow-dashes">
+                <button type="button" class="slide-dash-btn active" data-dash-index="0" aria-label="Slide 1"></button>
+                <button type="button" class="slide-dash-btn" data-dash-index="1" aria-label="Slide 2"></button>
+                <button type="button" class="slide-dash-btn" data-dash-index="2" aria-label="Slide 3"></button>
+                <button type="button" class="slide-dash-btn" data-dash-index="3" aria-label="Slide 4"></button>
+                <button type="button" class="slide-dash-btn" data-dash-index="4" aria-label="Slide 5"></button>
+              </div>
+              <button type="button" class="slideshow-arrow-btn next" id="slideshow-next-btn"
+                aria-label="Next Frame">&rsaquo;</button>
+            </div>
+            <div class="dslr-hw-labels" aria-hidden="true">
+              <span class="dslr-keycap">DISP</span>
+              <span class="dslr-keycap dslr-play-cap">&#9654;</span>
+            </div>
           </div>
         </div>
 
@@ -556,7 +601,7 @@
         <div class="film-strip-viewport">
           <div class="film-strip-track">
 
-            <!-- Frame 01: SignBridge -->
+            <!-- Frame 01: CINEVA -->
             <article class="film-frame" data-index="0">
               <div class="sprocket-bar">
                 <span class="sprocket-hole"></span>
@@ -565,11 +610,70 @@
               </div>
 
               <div class="frame-media-box">
+                <img src="assets/images/project-cineva.jpg" alt="CINEVA AI-Powered Cinema Ticket Booking Platform" loading="lazy" />
+              </div>
+
+              <div class="frame-meta-bar">
+                <span>FRAME 01 // CINEMA AI</span>
+                <span>ISO 400 &bull; 35mm</span>
+              </div>
+
+              <h3 class="frame-title">CINEVA</h3>
+              <p class="frame-description">
+                AI-powered cinema ticket booking platform with fullscreen React Three Fiber 3D auditoriums,
+                360&deg; seat POV, tool-calling AI concierge, Firestore ACID seat locks, and verified Stripe webhooks.
+              </p>
+
+              <div class="frame-tags-row">
+                <span class="frame-tag">Next.js 16</span>
+                <span class="frame-tag">TypeScript</span>
+                <span class="frame-tag">Three.js</span>
+                <span class="frame-tag">Firebase</span>
+                <span class="frame-tag">Stripe</span>
+                <span class="frame-tag">GSAP</span>
+              </div>
+
+              <div class="frame-actions-row">
+                <span class="spec-key">STATUS: DEPLOYED</span>
+                <div class="frame-links-group">
+                  <a href="https://cineva-three.vercel.app" target="_blank" rel="noopener noreferrer" class="frame-link">
+                    <span>Live App</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <line x1="7" y1="17" x2="17" y2="7"></line>
+                      <polyline points="7 7 17 7 17 17"></polyline>
+                    </svg>
+                  </a>
+                  <a href="https://github.com/Akashvg2005/CINEVA" target="_blank" rel="noopener noreferrer" class="frame-link">
+                    <span>GitHub</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <line x1="7" y1="17" x2="17" y2="7"></line>
+                      <polyline points="7 7 17 7 17 17"></polyline>
+                    </svg>
+                  </a>
+                </div>
+              </div>
+
+              <div class="sprocket-bar">
+                <span class="sprocket-hole"></span>
+                <span class="sprocket-film-name">DX CODE 400 &bull; 36A</span>
+                <span class="sprocket-hole"></span>
+              </div>
+            </article>
+
+            <!-- Frame 02: SignBridge -->
+            <article class="film-frame" data-index="1">
+              <div class="sprocket-bar">
+                <span class="sprocket-hole"></span>
+                <span class="sprocket-film-name">ILFORD HP5 PLUS 400 &bull; EXP 02</span>
+                <span class="sprocket-hole"></span>
+              </div>
+
+              <div class="frame-media-box">
                 <img src="assets/images/project-signbridge.jpg" alt="SignBridge AI Platform" loading="lazy" />
               </div>
 
               <div class="frame-meta-bar">
-                <span>FRAME 01 // INTERVIEW AI</span>
+                <span>FRAME 02 // INTERVIEW AI</span>
                 <span>ISO 400 &bull; 35mm</span>
               </div>
 
@@ -600,16 +704,16 @@
 
               <div class="sprocket-bar">
                 <span class="sprocket-hole"></span>
-                <span class="sprocket-film-name">DX CODE 400 &bull; 36A</span>
+                <span class="sprocket-film-name">DX CODE 400 &bull; 36B</span>
                 <span class="sprocket-hole"></span>
               </div>
             </article>
 
-            <!-- Frame 02: Smart Bus Tracking -->
-            <article class="film-frame" data-index="1">
+            <!-- Frame 03: Smart Bus Tracking -->
+            <article class="film-frame" data-index="2">
               <div class="sprocket-bar">
                 <span class="sprocket-hole"></span>
-                <span class="sprocket-film-name">ILFORD HP5 PLUS 400 &bull; EXP 02</span>
+                <span class="sprocket-film-name">ILFORD HP5 PLUS 400 &bull; EXP 03</span>
                 <span class="sprocket-hole"></span>
               </div>
 
@@ -618,7 +722,7 @@
               </div>
 
               <div class="frame-meta-bar">
-                <span>FRAME 02 // COMPUTER VISION</span>
+                <span>FRAME 03 // COMPUTER VISION</span>
                 <span>ISO 400 &bull; 50mm</span>
               </div>
 
@@ -649,16 +753,16 @@
 
               <div class="sprocket-bar">
                 <span class="sprocket-hole"></span>
-                <span class="sprocket-film-name">DX CODE 400 &bull; 36B</span>
+                <span class="sprocket-film-name">DX CODE 400 &bull; 36C</span>
                 <span class="sprocket-hole"></span>
               </div>
             </article>
 
-            <!-- Frame 03: AI Study Buddy -->
-            <article class="film-frame" data-index="2">
+            <!-- Frame 04: AI Study Buddy -->
+            <article class="film-frame" data-index="3">
               <div class="sprocket-bar">
                 <span class="sprocket-hole"></span>
-                <span class="sprocket-film-name">ILFORD HP5 PLUS 400 &bull; EXP 03</span>
+                <span class="sprocket-film-name">ILFORD HP5 PLUS 400 &bull; EXP 04</span>
                 <span class="sprocket-hole"></span>
               </div>
 
@@ -667,7 +771,7 @@
               </div>
 
               <div class="frame-meta-bar">
-                <span>FRAME 03 // AI LEARNING</span>
+                <span>FRAME 04 // AI LEARNING</span>
                 <span>ISO 400 &bull; 85mm</span>
               </div>
 
@@ -706,16 +810,16 @@
 
               <div class="sprocket-bar">
                 <span class="sprocket-hole"></span>
-                <span class="sprocket-film-name">DX CODE 400 &bull; 36C</span>
+                <span class="sprocket-film-name">DX CODE 400 &bull; 36D</span>
                 <span class="sprocket-hole"></span>
               </div>
             </article>
 
-            <!-- Frame 04: GestureDeck -->
-            <article class="film-frame" data-index="3">
+            <!-- Frame 05: GestureDeck -->
+            <article class="film-frame" data-index="4">
               <div class="sprocket-bar">
                 <span class="sprocket-hole"></span>
-                <span class="sprocket-film-name">ILFORD HP5 PLUS 400 &bull; EXP 04</span>
+                <span class="sprocket-film-name">ILFORD HP5 PLUS 400 &bull; EXP 05</span>
                 <span class="sprocket-hole"></span>
               </div>
 
@@ -724,7 +828,7 @@
               </div>
 
               <div class="frame-meta-bar">
-                <span>FRAME 04 // SPATIAL AR</span>
+                <span>FRAME 05 // SPATIAL AR</span>
                 <span>ISO 400 &bull; 24mm</span>
               </div>
 
@@ -763,7 +867,7 @@
 
               <div class="sprocket-bar">
                 <span class="sprocket-hole"></span>
-                <span class="sprocket-film-name">DX CODE 400 &bull; 36D</span>
+                <span class="sprocket-film-name">DX CODE 400 &bull; 36E</span>
                 <span class="sprocket-hole"></span>
               </div>
             </article>
@@ -774,7 +878,7 @@
         <!-- Slider Controls & Lens-Barrel Focus Scale -->
         <div class="slider-bottom-controls">
           <div class="slider-controls-row">
-            <span class="slider-frame-counter">FRAME 01 / 04</span>
+            <span class="slider-frame-counter">FRAME 01 / 05</span>
             <span class="slider-drag-hint">&lsaquo; DRAG FILM STRIP &rsaquo;</span>
             <div class="slider-arrows">
               <button type="button" class="slider-arrow-btn slider-prev-btn" aria-label="Previous Frame">&larr;</button>

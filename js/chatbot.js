@@ -24,6 +24,20 @@ const PORTFOLIO_KB = {
       'Final-year CSE undergraduate blending computer vision and AI systems with 35mm cinematography, tactile UI engineering, and visual storytelling.'
   },
   projects: {
+    cineva: {
+      id: 'cineva',
+      title: 'CINEVA',
+      status: 'Deployed (Live on Vercel)',
+      live: true,
+      demoUrl: 'https://cineva-three.vercel.app',
+      repoUrl: 'https://github.com/Akashvg2005/CINEVA',
+      stack: ['Next.js 16', 'TypeScript', 'React Three Fiber', 'Firebase Firestore', 'Stripe', 'GSAP'],
+      tagline: 'AI-powered cinema ticket booking platform with 3D auditoriums & 360° seat POV',
+      summary:
+        'A full-stack cinematic movie ticket booking platform deployed on Vercel featuring GSAP hero choreography, fullscreen React Three Fiber 3D auditoriums with 360° seat POV, a tool-calling AI booking concierge, Firestore ACID seat locks, and verified Stripe webhooks.',
+      whyItMatters:
+        'Instead of flat 2D seat charts, audiences preview the exact screen sightline from any seat in 3D, ask the AI concierge to hold contiguous seats, and check out atomically with zero double booking.'
+    },
     signbridge: {
       id: 'signbridge',
       title: 'SignBridge',
@@ -144,6 +158,7 @@ const PORTFOLIO_KB = {
 };
 
 const INTENT_RULES = [
+  { id: 'cineva', patterns: ['cineva', 'ticket booking', 'movie ticket', 'cinema booking', 'auditorium', '3d seat', 'seat pov', 'stripe', 'firestore', 'nextjs', 'next.js'], weight: 12 },
   { id: 'signbridge', patterns: ['signbridge', 'sign bridge', 'isl', 'deaf', 'sign language', 'webrtc', 'interview ai'], weight: 12 },
   { id: 'smartbus', patterns: ['smart bus', 'smartbus', 'bus tracking', 'bus', 'fleet', 'gps', 'biometric', 'attendance', 'iot'], weight: 12 },
   { id: 'studybuddy', patterns: ['study buddy', 'studybuddy', 'concept map', 'spaced repetition', 'syllabus', 'knowledge graph'], weight: 12 },
@@ -168,7 +183,7 @@ const INTENT_RULES = [
   { id: 'contact', patterns: ['contact', 'email', 'mail', 'hire', 'reach', 'linkedin', 'connect', 'available', 'freelance', 'job', 'collaborate', 'message'], weight: 8 }
 ];
 
-const PROJECT_ORDER = ['signbridge', 'smartbus', 'studybuddy', 'gesture'];
+const PROJECT_ORDER = ['cineva', 'signbridge', 'smartbus', 'studybuddy', 'gesture'];
 
 function normalizeText(input) {
   return input
@@ -415,23 +430,24 @@ export function initPortfolioChatbot() {
         ]
       };
     }
-    if (/\b(three\.?js|webgl|gsap|lenis|javascript|html|css|react)\b/.test(normQuery)) {
+    if (/\b(three\.?js|webgl|gsap|lenis|javascript|html|css|react|next\.?js|typescript)\b/.test(normQuery)) {
       return {
         text:
-          "Definitely! On the frontend & 3D side, Akash builds tactile experiences with JavaScript, HTML5/CSS, Three.js, GSAP ScrollTrigger, and Lenis — literally powering the interactive 35mm cinema rig right on this site.\n\nHe also pairs React + Three.js on shipped apps like AI Study Buddy (live on Vercel).",
+          "Definitely! On the frontend & 3D side, Akash builds tactile experiences with TypeScript, Next.js, React, Three.js / React Three Fiber, WebGL, GSAP ScrollTrigger, and Lenis — powering both this interactive 35mm portfolio and shipped platforms like CINEVA and AI Study Buddy.",
         actions: [
+          { label: 'CINEVA Live', type: 'url', target: 'https://cineva-three.vercel.app' },
           { label: 'AI Study Buddy Live', type: 'url', target: 'https://studybuddy-nine-rho.vercel.app/' },
           { label: 'See Optics Kit', type: 'scroll', target: '#skills' }
         ]
       };
     }
-    if (/\b(firebase|flutter|dart)\b/.test(normQuery)) {
+    if (/\b(firebase|flutter|dart|firestore)\b/.test(normQuery)) {
       return {
         text:
-          "Akash works extensively with Flutter, Dart, and Firebase. He used Flutter + Firebase for real-time telemetry in the deployed Smart Bus Tracking system and holds a Flutter App Development certification from Fawstech Innovations.",
+          "Akash works extensively with Firebase (Firestore & Realtime telemetry), Flutter, and Dart — from Firestore ACID seat-lock transactions in CINEVA to real-time Flutter telemetry in Smart Bus Tracking, backed by a Flutter App Development certification from Fawstech Innovations.",
         actions: [
-          { label: 'Smart Bus Project', type: 'ask', prompt: 'Tell me about Smart Bus Tracking' },
-          { label: 'See Certifications', type: 'scroll', target: '#certifications' }
+          { label: 'Explore CINEVA', type: 'ask', prompt: 'Tell me about CINEVA' },
+          { label: 'Smart Bus Project', type: 'ask', prompt: 'Tell me about Smart Bus Tracking' }
         ]
       };
     }
@@ -592,37 +608,39 @@ export function initPortfolioChatbot() {
         }
         case 'shipped': {
           parts.push(
-            "All four of Akash’s headline projects are built and active:\n\n" +
+            "All five of Akash’s headline projects are built and active:\n\n" +
+              "• CINEVA (Deployed on Vercel) — AI-powered cinema ticket booking platform with 3D React Three Fiber auditoriums, 360° seat POV, Firestore ACID locks & Stripe webhooks.\n" +
               "• SignBridge (Production Pilot) — Real-time Indian Sign Language (ISL) interview AI using Python, MediaPipe, OpenCV, and WebRTC.\n" +
               "• Smart Bus Tracking (Deployed) — College fleet tracking combining biometric face-recognition attendance with live GPS telemetry in Flutter & Firebase.\n" +
               "• AI Study Buddy (Deployed on Vercel) — AI-powered learning assistant live at studybuddy-nine-rho.vercel.app.\n" +
               "• GestureDeck (Deployed on GitHub Pages) — Zero-contact hand-tracking & spatial UI deck live in your browser.\n\nWant to open one live or hear how a specific build works?"
           );
-          lastProjectId = 'gesture';
-          addAction({ label: 'Try GestureDeck', type: 'url', target: 'https://akashvg2005.github.io/Gesture-deck/' });
+          lastProjectId = 'cineva';
+          addAction({ label: 'Try CINEVA Live', type: 'url', target: 'https://cineva-three.vercel.app' });
           addAction({ label: 'Try AI Study Buddy', type: 'url', target: 'https://studybuddy-nine-rho.vercel.app/' });
-          addAction({ label: 'Jump to Work', type: 'scroll', target: '#work' });
+          addAction({ label: 'Try GestureDeck', type: 'url', target: 'https://akashvg2005.github.io/Gesture-deck/' });
           break;
         }
         case 'roadmap': {
           parts.push(
-            "Every headline project in Akash’s Selected Works (SignBridge, Smart Bus Tracking, AI Study Buddy, and GestureDeck) is now completed and shipped!\n\nYou can test both AI Study Buddy and GestureDeck live right in your browser, or inspect all four in Section 03."
+            "Every headline project in Akash’s Selected Works (CINEVA, SignBridge, Smart Bus Tracking, AI Study Buddy, and GestureDeck) is completed and active!\n\nYou can test CINEVA, AI Study Buddy, and GestureDeck live right in your browser, or inspect all five in Section 03."
           );
-          lastProjectId = 'gesture';
+          lastProjectId = 'cineva';
+          addAction({ label: 'Open CINEVA Live', type: 'url', target: 'https://cineva-three.vercel.app' });
           addAction({ label: 'Open GestureDeck Live', type: 'url', target: 'https://akashvg2005.github.io/Gesture-deck/' });
-          addAction({ label: 'Open AI Study Buddy', type: 'url', target: 'https://studybuddy-nine-rho.vercel.app/' });
           addAction({ label: 'Jump to Work', type: 'scroll', target: '#work' });
           break;
         }
         case 'projects': {
           parts.push(
-            "All 4 of Akash’s Selected Works are now completed:\n\n" +
-              "1. SignBridge (Production Pilot) — Real-time ISL recognition & WebRTC interview accessibility.\n" +
-              "2. Smart Bus Tracking (Deployed) — Biometric face attendance + live GPS fleet tracking in Flutter.\n" +
-              "3. AI Study Buddy (Deployed on Vercel) — AI-powered learning assistant with live web deployment & GitHub repo.\n" +
-              "4. GestureDeck (Deployed on GitHub Pages) — Touchless WebGL + MediaPipe hand-tracking interaction deck.\n\nPick any project to explore or launch the live deployments!"
+            "All 5 of Akash’s Selected Works are completed and active:\n\n" +
+              "1. CINEVA (Deployed on Vercel) — AI-powered cinema ticket booking with 3D auditoriums, 360° seat POV, Firestore locks & Stripe.\n" +
+              "2. SignBridge (Production Pilot) — Real-time ISL recognition & WebRTC interview accessibility.\n" +
+              "3. Smart Bus Tracking (Deployed) — Biometric face attendance + live GPS fleet tracking in Flutter.\n" +
+              "4. AI Study Buddy (Deployed on Vercel) — AI-powered learning assistant with live web deployment & GitHub repo.\n" +
+              "5. GestureDeck (Deployed on GitHub Pages) — Touchless WebGL + MediaPipe hand-tracking interaction deck.\n\nPick any project to explore or launch the live deployments!"
           );
-          addAction({ label: 'GestureDeck Live', type: 'url', target: 'https://akashvg2005.github.io/Gesture-deck/' });
+          addAction({ label: 'CINEVA Live', type: 'url', target: 'https://cineva-three.vercel.app' });
           addAction({ label: 'AI Study Buddy Live', type: 'url', target: 'https://studybuddy-nine-rho.vercel.app/' });
           addAction({ label: 'Scroll to Work', type: 'scroll', target: '#work' });
           break;
@@ -859,9 +877,14 @@ export function initPortfolioChatbot() {
         prompt: null
       },
       {
-        text: 'Want to try Akash’s deployed live apps — AI Study Buddy & GestureDeck?',
+        text: 'Want to try Akash’s deployed live apps — CINEVA, AI Study Buddy & GestureDeck?',
         cta: 'See Live Projects',
         prompt: 'Which projects are live right now?'
+      },
+      {
+        text: 'Curious how CINEVA combines 3D cinema seating, 360° seat POV & an AI booking concierge?',
+        cta: 'Explore CINEVA',
+        prompt: 'Tell me about CINEVA'
       },
       {
         text: 'Curious how SignBridge translates Indian Sign Language live over WebRTC?',
@@ -882,7 +905,7 @@ export function initPortfolioChatbot() {
 
     const sectionPrompts = {
       work: {
-        text: 'Want a quick stack comparison across SignBridge, Smart Bus, Study Buddy & GestureDeck?',
+        text: 'Want a quick stack comparison across CINEVA, SignBridge, Smart Bus, Study Buddy & GestureDeck?',
         cta: 'Compare Projects',
         prompt: 'What are his best projects?'
       },

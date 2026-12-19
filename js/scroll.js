@@ -478,8 +478,8 @@ function initScrollAnimations() {
     );
   });
 
-  // 02 / About texts, viewfinder portrait frame & metric tiles
-  revealGroup('#about', '#about .viewfinder-portrait-frame', { y: 26, scale: 0.97 }, { duration: 0.85, stagger: 0 });
+  // 02 / About texts, DSLR housing & metric tiles
+  revealGroup('#about', '#about .dslr-camera-body', { y: 26, scale: 0.97 }, { duration: 0.85, stagger: 0 });
   revealGroup('#about', '#about .about-bio-lead, #about .about-bio-text', { y: 22 }, { stagger: 0.1 });
   revealGroup('#about', '#about .spec-tile', { y: 24, scale: 0.96 }, { stagger: 0.08 });
 
