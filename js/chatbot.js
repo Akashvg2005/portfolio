@@ -38,6 +38,20 @@ const PORTFOLIO_KB = {
       whyItMatters:
         'Instead of flat 2D seat charts, audiences preview the exact screen sightline from any seat in 3D, ask the AI concierge to hold contiguous seats, and check out atomically with zero double booking.'
     },
+    thymin: {
+      id: 'thymin',
+      title: 'Thymin',
+      status: 'Deployed (Live on Firebase Hosting)',
+      live: true,
+      demoUrl: 'https://thymin-app.web.app',
+      repoUrl: 'https://github.com/Akashvg2005/Thymin',
+      stack: ['React 19', 'TypeScript', 'Firebase', 'Gemini AI', 'MediaPipe Pose', 'Vite PWA'],
+      tagline: 'AI physical and mental strength app with daily check-ins & on-device pose form coaching',
+      summary:
+        'An installable feel-first Progressive Web App deployed on Firebase Hosting that builds personalized daily body, mind, or combined sessions from mood, energy, and stress check-ins using Gemini AI + safety guardrails, alongside an on-device MediaPipe Pose camera form coach that counts reps and checks joint angles locally.',
+      whyItMatters:
+        'It unifies physical training and mental wellbeing with zero guilt mechanics, full privacy consent controls, and real-time browser computer-vision posture coaching that never uploads video.'
+    },
     signbridge: {
       id: 'signbridge',
       title: 'SignBridge',
@@ -159,6 +173,7 @@ const PORTFOLIO_KB = {
 
 const INTENT_RULES = [
   { id: 'cineva', patterns: ['cineva', 'ticket booking', 'movie ticket', 'cinema booking', 'auditorium', '3d seat', 'seat pov', 'stripe', 'firestore', 'nextjs', 'next.js'], weight: 12 },
+  { id: 'thymin', patterns: ['thymin', 'mental strength', 'physical strength', 'mood', 'wellness', 'form coach', 'pose coach', 'pwa', 'fitness', 'workout'], weight: 12 },
   { id: 'signbridge', patterns: ['signbridge', 'sign bridge', 'isl', 'deaf', 'sign language', 'webrtc', 'interview ai'], weight: 12 },
   { id: 'smartbus', patterns: ['smart bus', 'smartbus', 'bus tracking', 'bus', 'fleet', 'gps', 'biometric', 'attendance', 'iot'], weight: 12 },
   { id: 'studybuddy', patterns: ['study buddy', 'studybuddy', 'concept map', 'spaced repetition', 'syllabus', 'knowledge graph'], weight: 12 },
@@ -183,7 +198,7 @@ const INTENT_RULES = [
   { id: 'contact', patterns: ['contact', 'email', 'mail', 'hire', 'reach', 'linkedin', 'connect', 'available', 'freelance', 'job', 'collaborate', 'message'], weight: 8 }
 ];
 
-const PROJECT_ORDER = ['cineva', 'signbridge', 'smartbus', 'studybuddy', 'gesture'];
+const PROJECT_ORDER = ['cineva', 'thymin', 'signbridge', 'smartbus', 'studybuddy', 'gesture'];
 
 function normalizeText(input) {
   return input
@@ -608,8 +623,9 @@ export function initPortfolioChatbot() {
         }
         case 'shipped': {
           parts.push(
-            "All five of Akash’s headline projects are built and active:\n\n" +
+            "All six of Akash’s headline projects are built and active:\n\n" +
               "• CINEVA (Deployed on Vercel) — AI-powered cinema ticket booking platform with 3D React Three Fiber auditoriums, 360° seat POV, Firestore ACID locks & Stripe webhooks.\n" +
+              "• Thymin (Deployed on Firebase) — AI physical & mental strength PWA with mood/energy check-ins, Gemini coaching & on-device MediaPipe Pose form feedback.\n" +
               "• SignBridge (Production Pilot) — Real-time Indian Sign Language (ISL) interview AI using Python, MediaPipe, OpenCV, and WebRTC.\n" +
               "• Smart Bus Tracking (Deployed) — College fleet tracking combining biometric face-recognition attendance with live GPS telemetry in Flutter & Firebase.\n" +
               "• AI Study Buddy (Deployed on Vercel) — AI-powered learning assistant live at studybuddy-nine-rho.vercel.app.\n" +
@@ -617,31 +633,32 @@ export function initPortfolioChatbot() {
           );
           lastProjectId = 'cineva';
           addAction({ label: 'Try CINEVA Live', type: 'url', target: 'https://cineva-three.vercel.app' });
+          addAction({ label: 'Try Thymin Live', type: 'url', target: 'https://thymin-app.web.app' });
           addAction({ label: 'Try AI Study Buddy', type: 'url', target: 'https://studybuddy-nine-rho.vercel.app/' });
-          addAction({ label: 'Try GestureDeck', type: 'url', target: 'https://akashvg2005.github.io/Gesture-deck/' });
           break;
         }
         case 'roadmap': {
           parts.push(
-            "Every headline project in Akash’s Selected Works (CINEVA, SignBridge, Smart Bus Tracking, AI Study Buddy, and GestureDeck) is completed and active!\n\nYou can test CINEVA, AI Study Buddy, and GestureDeck live right in your browser, or inspect all five in Section 03."
+            "Every headline project in Akash’s Selected Works (CINEVA, Thymin, SignBridge, Smart Bus Tracking, AI Study Buddy, and GestureDeck) is built and active!\n\nYou can test CINEVA, Thymin, AI Study Buddy, and GestureDeck live right in your browser, or inspect all six in Section 03."
           );
-          lastProjectId = 'cineva';
+          lastProjectId = 'thymin';
+          addAction({ label: 'Open Thymin Live', type: 'url', target: 'https://thymin-app.web.app' });
           addAction({ label: 'Open CINEVA Live', type: 'url', target: 'https://cineva-three.vercel.app' });
-          addAction({ label: 'Open GestureDeck Live', type: 'url', target: 'https://akashvg2005.github.io/Gesture-deck/' });
           addAction({ label: 'Jump to Work', type: 'scroll', target: '#work' });
           break;
         }
         case 'projects': {
           parts.push(
-            "All 5 of Akash’s Selected Works are completed and active:\n\n" +
+            "All 6 of Akash’s Selected Works are active:\n\n" +
               "1. CINEVA (Deployed on Vercel) — AI-powered cinema ticket booking with 3D auditoriums, 360° seat POV, Firestore locks & Stripe.\n" +
-              "2. SignBridge (Production Pilot) — Real-time ISL recognition & WebRTC interview accessibility.\n" +
-              "3. Smart Bus Tracking (Deployed) — Biometric face attendance + live GPS fleet tracking in Flutter.\n" +
-              "4. AI Study Buddy (Deployed on Vercel) — AI-powered learning assistant with live web deployment & GitHub repo.\n" +
-              "5. GestureDeck (Deployed on GitHub Pages) — Touchless WebGL + MediaPipe hand-tracking interaction deck.\n\nPick any project to explore or launch the live deployments!"
+              "2. Thymin (Deployed on Firebase) — AI physical & mental strength PWA with daily check-ins, Gemini plans & on-device MediaPipe pose coaching.\n" +
+              "3. SignBridge (Production Pilot) — Real-time ISL recognition & WebRTC interview accessibility.\n" +
+              "4. Smart Bus Tracking (Deployed) — Biometric face attendance + live GPS fleet tracking in Flutter.\n" +
+              "5. AI Study Buddy (Deployed on Vercel) — AI-powered learning assistant with live web deployment & GitHub repo.\n" +
+              "6. GestureDeck (Deployed on GitHub Pages) — Touchless WebGL + MediaPipe hand-tracking interaction deck.\n\nPick any project to explore or launch the live deployments!"
           );
+          addAction({ label: 'Thymin Live', type: 'url', target: 'https://thymin-app.web.app' });
           addAction({ label: 'CINEVA Live', type: 'url', target: 'https://cineva-three.vercel.app' });
-          addAction({ label: 'AI Study Buddy Live', type: 'url', target: 'https://studybuddy-nine-rho.vercel.app/' });
           addAction({ label: 'Scroll to Work', type: 'scroll', target: '#work' });
           break;
         }
@@ -877,9 +894,14 @@ export function initPortfolioChatbot() {
         prompt: null
       },
       {
-        text: 'Want to try Akash’s deployed live apps — CINEVA, AI Study Buddy & GestureDeck?',
+        text: 'Want to try Akash’s deployed live apps — CINEVA, Thymin, AI Study Buddy & GestureDeck?',
         cta: 'See Live Projects',
         prompt: 'Which projects are live right now?'
+      },
+      {
+        text: 'Curious how Thymin pairs Gemini daily check-ins with on-device MediaPipe form coaching?',
+        cta: 'Explore Thymin',
+        prompt: 'Tell me about Thymin'
       },
       {
         text: 'Curious how CINEVA combines 3D cinema seating, 360° seat POV & an AI booking concierge?',
@@ -905,7 +927,7 @@ export function initPortfolioChatbot() {
 
     const sectionPrompts = {
       work: {
-        text: 'Want a quick stack comparison across CINEVA, SignBridge, Smart Bus, Study Buddy & GestureDeck?',
+        text: 'Want a quick stack comparison across CINEVA, Thymin, SignBridge, Smart Bus, Study Buddy & GestureDeck?',
         cta: 'Compare Projects',
         prompt: 'What are his best projects?'
       },
