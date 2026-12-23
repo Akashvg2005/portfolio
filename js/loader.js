@@ -7,7 +7,7 @@
  *  - Lenis (Single shared smooth-scroll instance locked during intro, synced to GSAP ticker)
  */
 
-import { initIntro3D } from './intro-3d.js?v=20261221a';
+import { initIntro3D } from './intro-3d.js?v=20261223a';
 
 // Exact CSS cubic-bezier(x1, y1, x2, y2) solver for GSAP mattes
 function createCubicBezierEase(x1, y1, x2, y2) {

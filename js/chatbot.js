@@ -24,6 +24,20 @@ const PORTFOLIO_KB = {
       'Final-year CSE undergraduate blending computer vision and AI systems with 35mm cinematography, tactile UI engineering, and visual storytelling.'
   },
   projects: {
+    hireable: {
+      id: 'hireable',
+      title: 'Hireable',
+      status: 'Deployed (Live on Vercel)',
+      live: true,
+      demoUrl: 'https://hireable-two.vercel.app/',
+      repoUrl: 'https://github.com/Akashvg2005/Hireable',
+      stack: ['Next.js 15', 'React 19', 'TypeScript', 'Firebase', 'Gemini AI', 'Framer Motion'],
+      tagline: 'AI-powered career intelligence & employability platform',
+      summary:
+        'A full-stack career readiness platform deployed on Vercel that connects persistent professional profiles, adaptive skill assessments, JD gap analysis, 4-week prep plans, live HR voice & video mock interviews, and evidence-backed truthful resume generation.',
+      whyItMatters:
+        'Instead of generic templates or opaque ATS scores, every matched requirement and resume bullet traces back to verified skills, projects, and assessments.'
+    },
     cineva: {
       id: 'cineva',
       title: 'CINEVA',
@@ -172,6 +186,7 @@ const PORTFOLIO_KB = {
 };
 
 const INTENT_RULES = [
+  { id: 'hireable', patterns: ['hireable', 'career readiness', 'career intelligence', 'employability', 'job description', 'gap analysis', 'mock interview', 'truthful resume', 'skill assessment'], weight: 12 },
   { id: 'cineva', patterns: ['cineva', 'ticket booking', 'movie ticket', 'cinema booking', 'auditorium', '3d seat', 'seat pov', 'stripe', 'firestore', 'nextjs', 'next.js'], weight: 12 },
   { id: 'thymin', patterns: ['thymin', 'mental strength', 'physical strength', 'mood', 'wellness', 'form coach', 'pose coach', 'pwa', 'fitness', 'workout'], weight: 12 },
   { id: 'signbridge', patterns: ['signbridge', 'sign bridge', 'isl', 'deaf', 'sign language', 'webrtc', 'interview ai'], weight: 12 },
@@ -198,7 +213,7 @@ const INTENT_RULES = [
   { id: 'contact', patterns: ['contact', 'email', 'mail', 'hire', 'reach', 'linkedin', 'connect', 'available', 'freelance', 'job', 'collaborate', 'message'], weight: 8 }
 ];
 
-const PROJECT_ORDER = ['cineva', 'thymin', 'signbridge', 'smartbus', 'studybuddy', 'gesture'];
+const PROJECT_ORDER = ['hireable', 'cineva', 'thymin', 'signbridge', 'smartbus', 'studybuddy', 'gesture'];
 
 function normalizeText(input) {
   return input
@@ -623,7 +638,8 @@ export function initPortfolioChatbot() {
         }
         case 'shipped': {
           parts.push(
-            "All six of Akash’s headline projects are built and active:\n\n" +
+            "All seven of Akash’s headline projects are built and active:\n\n" +
+              "• Hireable (Deployed on Vercel) — AI career intelligence & readiness platform with adaptive skill assessments, JD gap matching, live HR voice/video mock interviews & truthful resumes.\n" +
               "• CINEVA (Deployed on Vercel) — AI-powered cinema ticket booking platform with 3D React Three Fiber auditoriums, 360° seat POV, Firestore ACID locks & Stripe webhooks.\n" +
               "• Thymin (Deployed on Firebase) — AI physical & mental strength PWA with mood/energy check-ins, Gemini coaching & on-device MediaPipe Pose form feedback.\n" +
               "• SignBridge (Production Pilot) — Real-time Indian Sign Language (ISL) interview AI using Python, MediaPipe, OpenCV, and WebRTC.\n" +
@@ -631,34 +647,35 @@ export function initPortfolioChatbot() {
               "• AI Study Buddy (Deployed on Vercel) — AI-powered learning assistant live at studybuddy-nine-rho.vercel.app.\n" +
               "• GestureDeck (Deployed on GitHub Pages) — Zero-contact hand-tracking & spatial UI deck live in your browser.\n\nWant to open one live or hear how a specific build works?"
           );
-          lastProjectId = 'cineva';
+          lastProjectId = 'hireable';
+          addAction({ label: 'Try Hireable Live', type: 'url', target: 'https://hireable-two.vercel.app/' });
           addAction({ label: 'Try CINEVA Live', type: 'url', target: 'https://cineva-three.vercel.app' });
           addAction({ label: 'Try Thymin Live', type: 'url', target: 'https://thymin-app.web.app' });
-          addAction({ label: 'Try AI Study Buddy', type: 'url', target: 'https://studybuddy-nine-rho.vercel.app/' });
           break;
         }
         case 'roadmap': {
           parts.push(
-            "Every headline project in Akash’s Selected Works (CINEVA, Thymin, SignBridge, Smart Bus Tracking, AI Study Buddy, and GestureDeck) is built and active!\n\nYou can test CINEVA, Thymin, AI Study Buddy, and GestureDeck live right in your browser, or inspect all six in Section 03."
+            "Every headline project in Akash’s Selected Works (Hireable, CINEVA, Thymin, SignBridge, Smart Bus Tracking, AI Study Buddy, and GestureDeck) is built and active!\n\nYou can test Hireable, CINEVA, Thymin, AI Study Buddy, and GestureDeck live right in your browser, or inspect all seven in Section 03."
           );
-          lastProjectId = 'thymin';
-          addAction({ label: 'Open Thymin Live', type: 'url', target: 'https://thymin-app.web.app' });
+          lastProjectId = 'hireable';
+          addAction({ label: 'Open Hireable Live', type: 'url', target: 'https://hireable-two.vercel.app/' });
           addAction({ label: 'Open CINEVA Live', type: 'url', target: 'https://cineva-three.vercel.app' });
           addAction({ label: 'Jump to Work', type: 'scroll', target: '#work' });
           break;
         }
         case 'projects': {
           parts.push(
-            "All 6 of Akash’s Selected Works are active:\n\n" +
-              "1. CINEVA (Deployed on Vercel) — AI-powered cinema ticket booking with 3D auditoriums, 360° seat POV, Firestore locks & Stripe.\n" +
-              "2. Thymin (Deployed on Firebase) — AI physical & mental strength PWA with daily check-ins, Gemini plans & on-device MediaPipe pose coaching.\n" +
-              "3. SignBridge (Production Pilot) — Real-time ISL recognition & WebRTC interview accessibility.\n" +
-              "4. Smart Bus Tracking (Deployed) — Biometric face attendance + live GPS fleet tracking in Flutter.\n" +
-              "5. AI Study Buddy (Deployed on Vercel) — AI-powered learning assistant with live web deployment & GitHub repo.\n" +
-              "6. GestureDeck (Deployed on GitHub Pages) — Touchless WebGL + MediaPipe hand-tracking interaction deck.\n\nPick any project to explore or launch the live deployments!"
+            "All 7 of Akash’s Selected Works are active:\n\n" +
+              "1. Hireable (Deployed on Vercel) — AI career readiness platform with adaptive skill assessments, JD gap analysis, live mock interviews & truthful resumes.\n" +
+              "2. CINEVA (Deployed on Vercel) — AI-powered cinema ticket booking with 3D auditoriums, 360° seat POV, Firestore locks & Stripe.\n" +
+              "3. Thymin (Deployed on Firebase) — AI physical & mental strength PWA with daily check-ins, Gemini plans & on-device MediaPipe pose coaching.\n" +
+              "4. SignBridge (Production Pilot) — Real-time ISL recognition & WebRTC interview accessibility.\n" +
+              "5. Smart Bus Tracking (Deployed) — Biometric face attendance + live GPS fleet tracking in Flutter.\n" +
+              "6. AI Study Buddy (Deployed on Vercel) — AI-powered learning assistant with live web deployment & GitHub repo.\n" +
+              "7. GestureDeck (Deployed on GitHub Pages) — Touchless WebGL + MediaPipe hand-tracking interaction deck.\n\nPick any project to explore or launch the live deployments!"
           );
+          addAction({ label: 'Hireable Live', type: 'url', target: 'https://hireable-two.vercel.app/' });
           addAction({ label: 'Thymin Live', type: 'url', target: 'https://thymin-app.web.app' });
-          addAction({ label: 'CINEVA Live', type: 'url', target: 'https://cineva-three.vercel.app' });
           addAction({ label: 'Scroll to Work', type: 'scroll', target: '#work' });
           break;
         }
@@ -894,9 +911,14 @@ export function initPortfolioChatbot() {
         prompt: null
       },
       {
-        text: 'Want to try Akash’s deployed live apps — CINEVA, Thymin, AI Study Buddy & GestureDeck?',
+        text: 'Want to try Akash’s deployed live apps — Hireable, CINEVA, Thymin, Study Buddy & GestureDeck?',
         cta: 'See Live Projects',
         prompt: 'Which projects are live right now?'
+      },
+      {
+        text: 'Curious how Hireable maps real job descriptions against verified skills and runs live HR voice interviews?',
+        cta: 'Explore Hireable',
+        prompt: 'Tell me about Hireable'
       },
       {
         text: 'Curious how Thymin pairs Gemini daily check-ins with on-device MediaPipe form coaching?',
@@ -927,7 +949,7 @@ export function initPortfolioChatbot() {
 
     const sectionPrompts = {
       work: {
-        text: 'Want a quick stack comparison across CINEVA, Thymin, SignBridge, Smart Bus, Study Buddy & GestureDeck?',
+        text: 'Want a quick stack comparison across Hireable, CINEVA, Thymin, SignBridge, Smart Bus & more?',
         cta: 'Compare Projects',
         prompt: 'What are his best projects?'
       },
