@@ -24,6 +24,20 @@ const PORTFOLIO_KB = {
       'Final-year CSE undergraduate blending computer vision and AI systems with 35mm cinematography, tactile UI engineering, and visual storytelling.'
   },
   projects: {
+    lextera: {
+      id: 'lextera',
+      title: 'LexTera',
+      status: 'Deployed (Live on Vercel)',
+      live: true,
+      demoUrl: 'https://lextera-web.vercel.app',
+      repoUrl: 'https://github.com/Akashvg2005/LexTera',
+      stack: ['Next.js 15', 'TypeScript', 'Monaco Editor', 'PDF.js', 'Tectonic', 'PostgreSQL', 'Redis', 'Cloud Run'],
+      tagline: 'AI-native web LaTeX workspace with project-aware edits & live PDF preview',
+      summary:
+        'An AI-native web LaTeX workspace deployed on Vercel where students, researchers, and writers edit multi-file projects in Monaco alongside live Tectonic-compiled PDF.js previews, with project-aware AI diagnostics and reviewable diff proposals that never apply silently without approval.',
+      whyItMatters:
+        'Instead of hunting through cryptic LaTeX logs across external forums, writers get structured AI diffs anchored to the full project and compile-verified before claiming success.'
+    },
     hireable: {
       id: 'hireable',
       title: 'Hireable',
@@ -186,6 +200,7 @@ const PORTFOLIO_KB = {
 };
 
 const INTENT_RULES = [
+  { id: 'lextera', patterns: ['lextera', 'latex', 'tectonic', 'monaco', 'pdf.js', 'typeset', 'equation', 'compile log'], weight: 12 },
   { id: 'hireable', patterns: ['hireable', 'career readiness', 'career intelligence', 'employability', 'job description', 'gap analysis', 'mock interview', 'truthful resume', 'skill assessment'], weight: 12 },
   { id: 'cineva', patterns: ['cineva', 'ticket booking', 'movie ticket', 'cinema booking', 'auditorium', '3d seat', 'seat pov', 'stripe', 'firestore', 'nextjs', 'next.js'], weight: 12 },
   { id: 'thymin', patterns: ['thymin', 'mental strength', 'physical strength', 'mood', 'wellness', 'form coach', 'pose coach', 'pwa', 'fitness', 'workout'], weight: 12 },
@@ -213,7 +228,7 @@ const INTENT_RULES = [
   { id: 'contact', patterns: ['contact', 'email', 'mail', 'hire', 'reach', 'linkedin', 'connect', 'available', 'freelance', 'job', 'collaborate', 'message'], weight: 8 }
 ];
 
-const PROJECT_ORDER = ['hireable', 'cineva', 'thymin', 'signbridge', 'smartbus', 'studybuddy', 'gesture'];
+const PROJECT_ORDER = ['lextera', 'hireable', 'cineva', 'thymin', 'signbridge', 'smartbus', 'studybuddy', 'gesture'];
 
 function normalizeText(input) {
   return input
@@ -638,7 +653,8 @@ export function initPortfolioChatbot() {
         }
         case 'shipped': {
           parts.push(
-            "All seven of Akash’s headline projects are built and active:\n\n" +
+            "All eight of Akash’s headline projects are built and active:\n\n" +
+              "• LexTera (Deployed on Vercel) — AI-native web LaTeX workspace with Monaco editor, Tectonic PDF compilation, project-aware AI diagnostics & reviewable diffs.\n" +
               "• Hireable (Deployed on Vercel) — AI career intelligence & readiness platform with adaptive skill assessments, JD gap matching, live HR voice/video mock interviews & truthful resumes.\n" +
               "• CINEVA (Deployed on Vercel) — AI-powered cinema ticket booking platform with 3D React Three Fiber auditoriums, 360° seat POV, Firestore ACID locks & Stripe webhooks.\n" +
               "• Thymin (Deployed on Firebase) — AI physical & mental strength PWA with mood/energy check-ins, Gemini coaching & on-device MediaPipe Pose form feedback.\n" +
@@ -647,35 +663,36 @@ export function initPortfolioChatbot() {
               "• AI Study Buddy (Deployed on Vercel) — AI-powered learning assistant live at studybuddy-nine-rho.vercel.app.\n" +
               "• GestureDeck (Deployed on GitHub Pages) — Zero-contact hand-tracking & spatial UI deck live in your browser.\n\nWant to open one live or hear how a specific build works?"
           );
-          lastProjectId = 'hireable';
+          lastProjectId = 'lextera';
+          addAction({ label: 'Try LexTera Live', type: 'url', target: 'https://lextera-web.vercel.app' });
           addAction({ label: 'Try Hireable Live', type: 'url', target: 'https://hireable-two.vercel.app/' });
           addAction({ label: 'Try CINEVA Live', type: 'url', target: 'https://cineva-three.vercel.app' });
-          addAction({ label: 'Try Thymin Live', type: 'url', target: 'https://thymin-app.web.app' });
           break;
         }
         case 'roadmap': {
           parts.push(
-            "Every headline project in Akash’s Selected Works (Hireable, CINEVA, Thymin, SignBridge, Smart Bus Tracking, AI Study Buddy, and GestureDeck) is built and active!\n\nYou can test Hireable, CINEVA, Thymin, AI Study Buddy, and GestureDeck live right in your browser, or inspect all seven in Section 03."
+            "Every headline project in Akash’s Selected Works (LexTera, Hireable, CINEVA, Thymin, SignBridge, Smart Bus Tracking, AI Study Buddy, and GestureDeck) is built and active!\n\nYou can test LexTera, Hireable, CINEVA, Thymin, AI Study Buddy, and GestureDeck live right in your browser, or inspect all eight in Section 03."
           );
-          lastProjectId = 'hireable';
+          lastProjectId = 'lextera';
+          addAction({ label: 'Open LexTera Live', type: 'url', target: 'https://lextera-web.vercel.app' });
           addAction({ label: 'Open Hireable Live', type: 'url', target: 'https://hireable-two.vercel.app/' });
-          addAction({ label: 'Open CINEVA Live', type: 'url', target: 'https://cineva-three.vercel.app' });
           addAction({ label: 'Jump to Work', type: 'scroll', target: '#work' });
           break;
         }
         case 'projects': {
           parts.push(
-            "All 7 of Akash’s Selected Works are active:\n\n" +
-              "1. Hireable (Deployed on Vercel) — AI career readiness platform with adaptive skill assessments, JD gap analysis, live mock interviews & truthful resumes.\n" +
-              "2. CINEVA (Deployed on Vercel) — AI-powered cinema ticket booking with 3D auditoriums, 360° seat POV, Firestore locks & Stripe.\n" +
-              "3. Thymin (Deployed on Firebase) — AI physical & mental strength PWA with daily check-ins, Gemini plans & on-device MediaPipe pose coaching.\n" +
-              "4. SignBridge (Production Pilot) — Real-time ISL recognition & WebRTC interview accessibility.\n" +
-              "5. Smart Bus Tracking (Deployed) — Biometric face attendance + live GPS fleet tracking in Flutter.\n" +
-              "6. AI Study Buddy (Deployed on Vercel) — AI-powered learning assistant with live web deployment & GitHub repo.\n" +
-              "7. GestureDeck (Deployed on GitHub Pages) — Touchless WebGL + MediaPipe hand-tracking interaction deck.\n\nPick any project to explore or launch the live deployments!"
+            "All 8 of Akash’s Selected Works are active:\n\n" +
+              "1. LexTera (Deployed on Vercel) — AI-native web LaTeX workspace with Monaco editor, Tectonic compilation, PDF.js preview & reviewable AI diffs.\n" +
+              "2. Hireable (Deployed on Vercel) — AI career readiness platform with adaptive skill assessments, JD gap analysis, live mock interviews & truthful resumes.\n" +
+              "3. CINEVA (Deployed on Vercel) — AI-powered cinema ticket booking with 3D auditoriums, 360° seat POV, Firestore locks & Stripe.\n" +
+              "4. Thymin (Deployed on Firebase) — AI physical & mental strength PWA with daily check-ins, Gemini plans & on-device MediaPipe pose coaching.\n" +
+              "5. SignBridge (Production Pilot) — Real-time ISL recognition & WebRTC interview accessibility.\n" +
+              "6. Smart Bus Tracking (Deployed) — Biometric face attendance + live GPS fleet tracking in Flutter.\n" +
+              "7. AI Study Buddy (Deployed on Vercel) — AI-powered learning assistant with live web deployment & GitHub repo.\n" +
+              "8. GestureDeck (Deployed on GitHub Pages) — Touchless WebGL + MediaPipe hand-tracking interaction deck.\n\nPick any project to explore or launch the live deployments!"
           );
+          addAction({ label: 'LexTera Live', type: 'url', target: 'https://lextera-web.vercel.app' });
           addAction({ label: 'Hireable Live', type: 'url', target: 'https://hireable-two.vercel.app/' });
-          addAction({ label: 'Thymin Live', type: 'url', target: 'https://thymin-app.web.app' });
           addAction({ label: 'Scroll to Work', type: 'scroll', target: '#work' });
           break;
         }
@@ -911,9 +928,14 @@ export function initPortfolioChatbot() {
         prompt: null
       },
       {
-        text: 'Want to try Akash’s deployed live apps — Hireable, CINEVA, Thymin, Study Buddy & GestureDeck?',
+        text: 'Want to try Akash’s deployed live apps — LexTera, Hireable, CINEVA, Thymin & more?',
         cta: 'See Live Projects',
         prompt: 'Which projects are live right now?'
+      },
+      {
+        text: 'Curious how LexTera compiles LaTeX in isolated Tectonic workers with reviewable AI diff proposals?',
+        cta: 'Explore LexTera',
+        prompt: 'Tell me about LexTera'
       },
       {
         text: 'Curious how Hireable maps real job descriptions against verified skills and runs live HR voice interviews?',
@@ -949,7 +971,7 @@ export function initPortfolioChatbot() {
 
     const sectionPrompts = {
       work: {
-        text: 'Want a quick stack comparison across Hireable, CINEVA, Thymin, SignBridge, Smart Bus & more?',
+        text: 'Want a quick stack comparison across LexTera, Hireable, CINEVA, Thymin, SignBridge & more?',
         cta: 'Compare Projects',
         prompt: 'What are his best projects?'
       },
